@@ -1,2 +1,146 @@
-<!-- drained 2026-11-21: Task 1 (Campaign Info / Approved Rate, sm_promo_approved_rate) -> brain/TASKS.md T-054 -->
+add this sidebar Campaign Info
+under add
+Trade Promotion
+
+here one thing there will one form /create
+
+all table under into it
+
+first basic promotion information
+
+than Add depot open a modal select than it be come main page list table under it if no depot select all 
+row insert that means all depot select 
+
+same goes sm_promo_combined_client_category
+
+than Add Outlet category open a modal select than it be come main page list table under it if no category select all 
+row insert that means all depot select depot_id | name
+
+it comes sm_category_type type_name outlet category cat_type_id | cat_type_name (follow above)
+
+sm_promo_combined_client sm_client client_id | name (follow above)
+
+sm_promo_combined_brand sm_item distinct brand_id | brand_name (follow above)
+
+sm_promo_combined_item item_id | name (follow above)
+
+sm_promo_combined_slab it will be create by 
+
+trigger_type = [quantity, value]
+
+sm_promo_combined_item_bonus item_id | name (follow above)
+
+
+->table check my ddl and similar kind of column_name follw that instruction
+
+
+program_number auto genarated
+
+list page form_date / to_date this to filed i want date filter date range
+
+db.define_table('sm_promo_combined_head',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),   
+                Field('from_date','date',requires=IS_NOT_EMPTY()),
+                Field('to_date','date',requires=IS_NOT_EMPTY()),               
+                Field('program_number','string',default=''),
+                Field('circular_number','string',default=''),      
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_depot',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''), 
+                Field('depot_id','string',default=''),                
+                Field('depot_name','string',default=''),                                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_client_category',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''),  
+                Field('cl_category_id','string',default=''),                
+                Field('cl_category_name','string',default=''),                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_client',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''), 
+                Field('client_id','string',default=''),                
+                Field('client_name','string',default=''),                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_brand',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''), 
+                Field('brand_id','string',default=''),                
+                Field('brand_name','string',default=''),                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+
+db.define_table('sm_promo_combined_item',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''), 
+                Field('item_id','string',default=''),                
+                Field('item_name','string',default=''),                
+                Field('brand_id','string',default=''),                
+                Field('brand_name','string',default=''),                
+                Field('flavor_id','string',default=''),                
+                Field('flavor_name','string',default=''),                
+                Field('actual_tp','double',default=0),                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_bonus_item',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),                              
+                Field('refrowid','string',default=''), 
+                Field('slab_refrowid','string',default=''), 
+                Field('item_id','string',default=''),                
+                Field('item_name','string',default=''),      
+                Field('brand_id','string',default=''),                
+                Field('brand_name','string',default=''),                
+                Field('flavor_id','string',default=''),                
+                Field('flavor_name','string',default=''),              
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+db.define_table('sm_promo_combined_slab',
+                Field('cid','string',requires=IS_NOT_EMPTY(),default=session.cid),
+                Field('refrowid','string',default=''),                              
+                Field('trigger_type','string',requires=IS_IN_SET(('quantity','weight')), default='quantity'),                
+                Field('sku_type','string',requires=IS_IN_SET(('brand','item')), default='item'),                              
+                Field('cl_category_type','string',requires=IS_IN_SET(('ALL','SELECTED')), default='ALL'),  
+                Field('min_value','integer',default=0),                  
+                Field('promo_type','string',requires=IS_IN_SET(('percentage','fixed','flat_rate','bonus','c_bonus','c_fixed')), default='Percentage'),                
+                Field('promo_amount','double',default=0),                
+                Field('status','string',requires=IS_IN_SET(('ACTIVE','INACTIVE','DRAFT')),default='DRAFT'),
+                signature,
+                migrate=False
+                )
+
+
+
+
+
+
+
+
+
+
 

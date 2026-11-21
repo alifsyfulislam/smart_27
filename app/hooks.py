@@ -1569,10 +1569,11 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
         return "Circular Number is required."
     data["circular_number"] = circ
 
-    from_date = (data.get("from_date") or "").strip()
+    # on edit the row values arrive as datetime.date objects, on create as strings
+    from_date = str(data.get("from_date") or "").strip()
     if not from_date:
         return "From Date is required."
-    to_date = (data.get("to_date") or "").strip()
+    to_date = str(data.get("to_date") or "").strip()
     if not to_date:
         return "To Date is required."
     data["from_date"], data["to_date"] = from_date, to_date
@@ -1655,10 +1656,11 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
     dup_sql = """SELECT id FROM sm_promo_approved_rate
                  WHERE cid=%s AND circular_number=%s AND from_date=%s AND to_date=%s
                    AND cl_category_id=%s AND depot_id=%s AND client_id=%s
-                   AND brand_id=%s AND item_id=%s AND weight=%s AND status='ACTIVE' LIMIT 1"""
+                   AND brand_id=%s AND item_id=%s AND weight=%s AND status='ACTIVE'"""
     if existing is not None:
         dup_sql += " AND id<>%s"
         dup_params.append(existing["id"])
+    dup_sql += " LIMIT 1"
     if q(dup_sql, dup_params, one=True):
         return ("An approved rate with the same circular number, scope, weight and "
                 "date window already exists.")
