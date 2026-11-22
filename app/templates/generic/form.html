@@ -228,7 +228,7 @@
               {% else %}
                 <select id="f-visit_plan_tier">
                   <option value="">-- All (Routes & Beats) --</option>
-                  <option value="tier_route">Route (Depth 2)</option>
+                  <!-- <option value="tier_route">Route (Depth 2)</option> -->
                   <option value="tier_beat">Beat (Depth 3)</option>
                 </select>
                 <div class="hint">Filter hierarchy levels between Routes and Beats.</div>
@@ -254,7 +254,7 @@
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
               {% endif %}
             </div>
-            {% elif (slug == 'outlet' or slug == 'client-visit-plan') and s.name == 'area_id' %}
+            {% elif (slug in ['outlet', 'outlet-visit-plan']) and s.name == 'area_id' %}
             <div class="field" id="field-wrap-beat_route_filter">
               <label>Filter Beat by Route (Optional)</label>
               {% if a == 'View' %}
@@ -291,7 +291,7 @@
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
               {% endif %}
             </div>
-            {% elif slug in ['client-visit-plan','promo-approved-rate'] and s.name == 'client_id' %}
+            {% elif slug in ['outlet-visit-plan','promo-approved-rate'] and s.name == 'client_id' %}
             <div class="field" id="field-wrap-client_id">
               <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
               {% if a == 'View' %}
@@ -312,9 +312,9 @@
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
             {% endif %}
           </div>
-            {% elif slug == 'promo-approved-rate' and s.name in ('cl_category_id', 'client_id', 'brand_id') %}
-            {% set cph = {'cl_category_id': '-- ALL Outlet Category --', 'client_id': '-- ALL Outlet --', 'brand_id': '-- Select Brand --'}[s.name] %}
-            {% set vname_col = {'cl_category_id': 'cl_category_name', 'client_id': 'client_name', 'brand_id': 'brand_name'}[s.name] %}
+            {% elif slug == 'promo-approved-rate' and s.name in ('cl_category_id', 'brand_id') %}
+            {% set cph = {'cl_category_id': '-- ALL Outlet Category --', 'brand_id': '-- Select Brand --'}[s.name] %}
+            {% set vname_col = {'cl_category_id': 'cl_category_name', 'brand_id': 'brand_name'}[s.name] %}
             <div class="field" id="field-wrap-{{ s.name }}">
               <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
               {% if a == 'View' %}
@@ -1125,7 +1125,7 @@
       updateBadge();
     })();
     {% endif %}
-    {% if slug in ('outlet', 'client-visit-plan') %}
+    {% if slug in ('outlet', 'outlet-visit-plan') %}
     // Filter Beat options by Route
     (function () {
       var routeSelect = document.getElementById("f-beat-route-filter");
@@ -1175,8 +1175,8 @@
       }
     })();
     {% endif %}
-    {% if slug == 'client-visit-plan' %}
-    // client-visit-plan: dynamic cascading Beat -> Outlet
+    {% if slug == 'outlet-visit-plan' %}
+    // outlet-visit-plan: dynamic cascading Beat -> Outlet
     (function () {
       var beatSelect = document.getElementById("f-area_id");
       var outletSelect = document.getElementById("f-client_id");

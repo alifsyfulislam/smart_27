@@ -167,6 +167,7 @@ def _insert(m, data, user):
 def _update(m, rid, data, user):
     allowed = table_cols(m)
     sets, params = [], []
+    print(data)
     for k, v in data.items():
         if k not in allowed or k == "id":
             continue
@@ -176,6 +177,7 @@ def _update(m, rid, data, user):
     sets.append("updated_by=%s")
     params.append(user)
     params.append(rid)
+    print(f"UPDATE `{m['table']}` SET {', '.join(sets)} WHERE id=%s", params)
     x(f"UPDATE `{m['table']}` SET {', '.join(sets)} WHERE id=%s", params)
 
 
@@ -340,7 +342,7 @@ def _record_key(m, row):
         "rack": "rack_id", "depot-stock-balance": "id", "depot-rack-stock-balance": "id",
         "top-level": "level_id", "level": "level_id", "rep": "rep_id",
         "supervisor-level": "id", "rep-area": "id", "visit-plan": "id",
-        "client-visit-plan": "id",
+        "outlet-visit-plan": "id",
         "distributor": "depot_id", "distributor-store": "store_id",
         "outlet": "client_id", "category-type": "id",
     }
@@ -622,7 +624,7 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
         context["beat_map"] = {b["level_id"]: b["level_name"] for b in beat_opts}
         field_opts["area_id"] = [(b["level_id"], f"{b['level_id']} | {b['level_name']}") for b in beat_opts]
 
-    elif slug == "client-visit-plan":
+    elif slug == "outlet-visit-plan":
         route_opts = q("""SELECT level_id, level_name FROM sm_level
                           WHERE cid=%s AND depth=2 AND status='ACTIVE'
                           ORDER BY level_id""", (config.CID,))
@@ -647,7 +649,7 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
 
     elif slug == "promo-approved-rate":
         field_opts["cl_category_id"] = _cat_options("OUTLET_CATEGORY")
-        field_opts["client_id"] = [("", "-- ALL Outlet --")] + [
+        field_opts["client_id"] = [
             (c["client_id"], f"{c['client_id']} | {c['name']}") for c in q(
                 """SELECT client_id, name FROM sm_client WHERE cid=%s AND status='ACTIVE'
                    ORDER BY name LIMIT 300""", (config.CID,))]

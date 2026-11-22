@@ -44,7 +44,7 @@ directed below. Re-index procedure: §4a. Anchor syntax `file:line (symbol)` —
 | supervisor-level | sm_supervisor_level | `app/modules.py:538 ("supervisor-level")` | `app/hooks.py:1186 (supervisor_level_prepare)` + HOOKS `supervisor_level` | supervisor_level | /supervisor-level | rep, top-level, level | PRD §2.4, SRS §2 FR4.12 |
 | rep-area | sm_rep_area | `app/modules.py:566 ("rep-area")` | `app/hooks.py:1232 (rep_area_prepare)` + HOOKS `rep_area` | rep_area | /rep-area | rep, level | PRD §2.4, SRS §2 FR4.13 |
 | visit-plan | sm_visit_plan | `app/modules.py:590 ("visit-plan")` | `app/hooks.py:1372 (visit_plan_prepare)` + HOOKS `visit_plan` | visit_plan | /visit-plan | rep, level | PRD §2.4, SRS §2 FR4.14 |
-| client-visit-plan | sm_client_visit_plan | `app/modules.py:630 ("client-visit-plan")` | `app/hooks.py:1522 (client_visit_plan_prepare)` + HOOKS `client_visit_plan` | client_visit_plan | /client-visit-plan | outlet, level | PRD §2.4, SRS §2 FR4.15 |
+| outlet-visit-plan | sm_client_visit_plan | `app/modules.py:630 ("outlet-visit-plan")` | `app/hooks.py:1522 (outlet_visit_plan_prepare)` + HOOKS `client_visit_plan` | client_visit_plan | /outlet-visit-plan | outlet, level | PRD §2.4, SRS §2 FR4.15 |
 
 ACL screens: `app/routers/acl_admin.py` (users/roles/permissions — include BEFORE crud router).
 Engine: `app/routers/crud.py` (generic CRUD + Excel + `_access` gate). Sidebar/menu: `app/modules.py:677 (MODULE_ORDER)`.

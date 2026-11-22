@@ -1344,7 +1344,7 @@ def _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note="-"
         #            (cid, rep_id, target_id), one=True)
         seq_no = i+seq_no
         
-        exists = q("SELECT id FROM sm_visit_plan WHERE cid=%s AND rep_id=%s AND area_id=%s",
+        exists = q("SELECT * FROM sm_visit_plan WHERE cid=%s AND rep_id=%s AND area_id=%s",
                                   (cid, rep_id, target_id), one=True)
         
         if not exists:
@@ -1364,9 +1364,9 @@ def _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note="-"
             #   (status, rep_name, target_name, depot_id, depot_name, note or "-", user, exists["id"]))
             
             x("""UPDATE sm_visit_plan 
-                             SET status=%s, field2=%s, rep_id=%s, rep_name=%s, area_id=%s, area_name=%s, depot_id=%s, depot_name=%s, order_col_day=%s, delivery_day=%s, seq_no=%s, updated_on=NOW(), updated_by=%s 
-                             WHERE id=%s""",
-                          (area_status, area_depth, rep_id, rep_name, target_id, target_name, depot_id, depot_name, "-", "-", seq_no, user, exists["id"]))
+              SET status=%s, field2=%s, rep_id=%s, rep_name=%s, area_id=%s, area_name=%s, depot_id=%s, depot_name=%s, order_col_day=%s, delivery_day=%s, seq_no=%s, updated_on=NOW(), updated_by=%s 
+              WHERE id=%s""",
+              (area_status, area_depth, rep_id, rep_name, target_id, target_name, depot_id, depot_name, exists["order_col_day"], exists["delivery_day"], seq_no, user, exists["id"]))
 
 
 def visit_plan_prepare(cid, data, existing=None, user=None):
@@ -1519,7 +1519,7 @@ def visit_plan_restore(cid, rid, user=None):
 
 
 # ------------------------------------------------------------- client_visit_plan (Outlet Exceptional Visit Plan)
-def client_visit_plan_prepare(cid, data, existing=None, user=None):
+def outlet_visit_plan_prepare(cid, data, existing=None, user=None):
     client_id = (data.get("client_id") or "").strip()
     if not client_id:
         return "Outlet ID (client_id) is required."
@@ -1733,7 +1733,7 @@ HOOKS = {
         "soft_delete": visit_plan_soft_delete,
         "restore": visit_plan_restore,
     },
-    "client_visit_plan": {"prepare": client_visit_plan_prepare},
+    "client_visit_plan": {"prepare": outlet_visit_plan_prepare},
     "promo_approved_rate": {"prepare": promo_approved_rate_prepare},
 }
 
