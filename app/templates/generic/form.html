@@ -80,7 +80,7 @@
             {% set iname = (data.get('name') if data.get('name') and data.get('name') != '-' else (item_map.get(data.get('item_id')) if item_map else '')) %}
             <div>{{ data.get('item_id') }}{% if iname and iname != '-' %} — {{ iname }}{% endif %}</div>
             {% else %}
-            <select name="item_id" data-searchable data-search-placeholder="Type to search item (id / name / brand / weight / TP"
+            <select name="item_id" data-searchable data-search-placeholder="Type to search item (brand / weight / TP)"
                     {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
                     {{ 'required' if s.required and a == 'Create' }}>
               <option value="">-- Select item --</option>
