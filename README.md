@@ -44,6 +44,7 @@ DB coordinates can be overridden with env vars `SSMS_DB_HOST / SSMS_DB_PORT / SS
 | PSR Area | `/rep-area` | client_id uniqueness, auto customer_type, distributor & store linking |
 | PSR Visit Plan | `/visit-plan` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Outlet Visit Plan | `/outlet-visit-plan` | client_id uniqueness, auto customer_type, distributor & store linking |
+| Approved Rate | `/promo-approved-rate` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Category Type | `/category-type` | value definitions for other modules |
 | Users / Roles / Permissions | `/users` `/roles` `/permissions` | full ACL management |
 | Audit Log | `/audit-log` | app-written central change log with filters |

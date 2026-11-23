@@ -4,7 +4,7 @@ Prompt templates an operator or agent can reuse against the running SSMS applica
 
 ## 1. Daily operations check
 > Verify SSMS health: confirm the server answers 200 on `/`, `/brand`, `/item`, `/item-batch`, `/rack`,
-> `/distributor`, `/distributor-store`, `/depot-stock-balance`, `/depot-rack-stock-balance`, `/outlet-visit-plan`, `/visit-plan`, `/rep-area`, `/supervisor-level`, `/rep`, `/level`, `/top-level`, `/outlet`, `/category-type`, `/users`, `/roles`, `/permissions`,
+> `/distributor`, `/distributor-store`, `/promo-approved-rate`, `/depot-stock-balance`, `/depot-rack-stock-balance`, `/outlet-visit-plan`, `/visit-plan`, `/rep-area`, `/supervisor-level`, `/rep`, `/level`, `/top-level`, `/outlet`, `/category-type`, `/users`, `/roles`, `/permissions`,
 > `/audit-log` after logging in with admin credentials. Report any non-200 response and the
 > new `sm_audit_log` rows since the last check.
 
@@ -83,6 +83,12 @@ Prompt templates an operator or agent can reuse against the running SSMS applica
 
 ## 8. Onboard an outlet visit plan
 > In the Fieldforce Info → Outlet Visit Plan module, create outlet visit plan `<client_id>` named `<name>` under
+> distributor `<depot_id>` and store `<store_id>`, with category `<category_id>`. Confirm
+> `customer_type` is auto-generated as `<category_id>|<category_name>`, distributor and store
+> names are resolved, and a CREATE row appears in `sm_audit_log`.
+
+## 8. Onboard an approved rate
+> In the Campaign Info → Approved Rate module, create approved rate `<client_id>` named `<name>` under
 > distributor `<depot_id>` and store `<store_id>`, with category `<category_id>`. Confirm
 > `customer_type` is auto-generated as `<category_id>|<category_name>`, distributor and store
 > names are resolved, and a CREATE row appears in `sm_audit_log`.

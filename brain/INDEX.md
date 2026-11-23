@@ -1,4 +1,4 @@
-# INDEX — synced at commit 1d11fd4 · 2026-11-21
+# INDEX — synced at commit bed8312 · 2026-11-23
 
 The retrieval layer. Read this + `brain/STATUS.md` first; load everything else **only** as
 directed below. Re-index procedure: §4a. Anchor syntax `file:line (symbol)` — verified by
@@ -17,7 +17,7 @@ directed below. Re-index procedure: §4a. Anchor syntax `file:line (symbol)` —
 | Item status cascade | non-active item status pushed to its batch rows | `app/hooks.py:272 (item_soft_delete)` |
 | Permission catalogue | 81 seeded | `scripts/setup_database.py:17 (SEED_PERMISSIONS)` |
 | Category-type values | 43 seeded (incl. OUTLET_CATEGORY/OUTLET_SUB_CATEGORY, EMP_DESIGNATION, EMP_USER_TYPE, WEEK_DAYS, FREQUENCY_TYPE) | `scripts/setup_database.py (SEED_CATEGORY_TYPES)` |
-| Module registry | 17 master modules | `app/modules.py:34 (MODULES)` |
+| Module registry | 18 master modules | `app/modules.py:34 (MODULES)` |
 | Hook registry | one entry per module | `app/hooks.py:1557 (HOOKS)` |
 | Frozen schema names | incl. typo `expiary_date` | `scripts/ddl.sql` (header = change-log) |
 | Run command + admin creds + DB coords | — | `AGENTS.md` (How to verify / nn5) |
@@ -38,6 +38,7 @@ directed below. Re-index procedure: §4a. Anchor syntax `file:line (symbol)` —
 | depot-rack-stock-balance | sm_depot_rack_stock_balance | `app/modules.py:303 ("depot-rack-stock-balance")` | `app/hooks.py:538 (depot_rack_stock_balance_prepare)` + HOOKS `depot_rack_stock_balance` | depot_rack_stock_balance | /depot-rack-stock-balance | distributor, outlet, rack | PRD §2.4.4, SRS §2 FR4.18 |
 | outlet | sm_client | `app/modules.py:350 ("outlet")` | `app/hooks.py:590 (outlet_prepare)` | outlet | /outlet | category-type, distributor, distributor-store | PRD §2.4, SRS §2 FR4.8 |
 | category-type | sm_category_type | `app/modules.py:409 ("category-type")` | `app/hooks.py:543 (category_type_prepare)` | category_type | /category-type | — | PRD §2.4 |
+| promo-approved-rate | sm_promo_approved_rate | `app/modules.py:653 ("promo-approved-rate")` | `app/hooks.py:1557 (promo_approved_rate_prepare)` | promo_approved_rate | /promo-approved-rate | — | PRD §2.4 |
 | top-level | sm_top_level | `app/modules.py:435 ("top-level")` | `app/hooks.py:686 (top_level_prepare)` + HOOKS `top_level` | top_level | /top-level | — | PRD §2.4, SRS §2 FR4.9 |
 | level | sm_level | `app/modules.py:460 ("level")` | `app/hooks.py:812 (level_prepare)` + HOOKS `level` | level | /level | top-level, distributor | PRD §2.4, SRS §2 FR4.10 |
 | rep | sm_rep | `app/modules.py:486 ("rep")` | `app/hooks.py:1090 (rep_prepare)` + HOOKS `rep` | rep | /rep | category-type, distributor | PRD §2.4, SRS §2 FR4.11 |

@@ -26,8 +26,8 @@
 ## Verified counts (re-run the checker, don't trust this list on drift)
 | What | Count | Canonical source |
 |---|---|---|
-| Master modules | 17 | `app/modules.py MODULES` / `MODULE_ORDER` |
-| Seeded permissions | 81 | `scripts/setup_database.py SEED_PERMISSIONS` |
+| Master modules | 18 | `app/modules.py MODULES` / `MODULE_ORDER` |
+| Seeded permissions | 86 | `scripts/setup_database.py SEED_PERMISSIONS` |
 | Category-type values | 43 | `scripts/setup_database.py SEED_CATEGORY_TYPES` |
 | Roles | 3 | SUPER_ADMIN, MANAGER, VIEWER |
 

@@ -28,7 +28,7 @@ collapses the sidebar to icon rail on desktop, drawer + overlay on mobile; smoot
 Font Awesome icons; Facebook-style colors (#1877f2 primary, #f0f2f5 background, #050505/#65676b text).
 
 ### 2.4 Master modules (generic engine driven by `app/modules.py`)
-Per module: **Brand**, **Item**, **Item Batch**, **Rack**, **Distributor**, **Distributor Store**, **Item Stock**, **Rack Stock**, **Outlet**, **National Structure**, **Supervisor Area**, **PSR Area**, **PSR Visit Plan**, **Outlet Visit Plan**, **Category Type**
+Per module: **Brand**, **Item**, **Item Batch**, **Rack**, **Distributor**, **Distributor Store**, **Item Stock**, **Rack Stock**, **Outlet**, **National Structure**, **Supervisor Area**, **PSR Area**, **PSR Visit Plan**, **Outlet Visit Plan**, **Approved Rate**, **Category Type**
 
 | Feature | Behavior |
 |---|---|
@@ -121,6 +121,7 @@ Filter by table, action, user, free text; expandable old/new JSON values; pagina
 | `rep_area.after_create` | Resolves all active child Beats under selected Route (`sm_level` depth 2), bulk-inserts Beat rows into `sm_rep_area`, and triggers creation of corresponding `sm_visit_plan` records |
 | `visit_plan.prepare` | Sourced from `WEEK_DAYS` category types; validates `order_col_day` (Saturday..Friday) and automatically sets `delivery_day` (Saturday..Wednesday -> next day, Thursday & Friday -> Saturday); validates optional distributor selection |
 | `client_visit_plan.prepare` | Validates outlet existence, area match, and normalizes weekly (`w1..w5`) and day (`sat..fri`) flags |
+| `promo_approved_rate.prepare` | Client ID uniqueness, category & sub-category resolution, auto-generated customer_type (`category_id|category_name`), distributor & store validation |
 
 ## 4. Permissions catalogue (seed)
 
