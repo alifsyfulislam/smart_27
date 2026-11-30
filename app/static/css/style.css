@@ -83,6 +83,7 @@ a:hover { text-decoration: underline; }
 
 #main { margin-left: var(--sidebar-w); transition: margin-left .25s ease; min-height: 100vh; }
 #main.shift { margin-left: var(--sidebar-w-collapsed); }
+#main.no-sidebar { margin-left: 0; }
 #topbar {
   height: var(--topbar-h); background: var(--fb-card);
   border-bottom: 1px solid var(--fb-divider);
@@ -96,6 +97,7 @@ a:hover { text-decoration: underline; }
   font-weight: 700; font-size: 13px;
 }
 #content { padding: 12px 16px; max-width: 1400px; }
+#content.no-pad { padding: 0; max-width: none; }
 
 /* ------------------------------- cards -------------------------------- */
 .card {
@@ -365,6 +367,7 @@ table.list td.acts .btn { margin-right: 3px; padding: 2px 7px; font-size: 11px; 
 
 .login-wrap {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 16px;
   background: linear-gradient(180deg, #eef1f6, var(--fb-bg));
 }
 .login-box {

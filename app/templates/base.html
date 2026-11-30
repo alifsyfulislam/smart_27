@@ -39,7 +39,7 @@
   </aside>
   {% endif %}
 
-  <div id="main" class="{{ 'shift' if user and request.cookies.get('ssms_sidebar') == 'c' else '' }}">
+  <div id="main" class="{{ ('shift' if request.cookies.get('ssms_sidebar') == 'c' else '') if user else 'no-sidebar' }}">
     {% if user %}
     <header id="topbar">
       <button id="sidebar-toggle" class="btn btn-sm" title="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
@@ -55,7 +55,7 @@
     </header>
     {% endif %}
 
-    <div id="content">
+    <div id="content" class="{% block content_class %}{% endblock %}">
       {% block content %}{% endblock %}
     </div>
     {% if user %}
