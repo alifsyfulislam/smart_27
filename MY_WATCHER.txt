@@ -1,3 +1,0 @@
-# Tombstone: MY_WATCHER.txt drained into brain/TASKS.md on 2026-11-23
-# Tasks T-056 (promo-approved-rate) and T-057 (outlet) moved to TASKS.md as done
-# No further action required - features already implemented in codebase

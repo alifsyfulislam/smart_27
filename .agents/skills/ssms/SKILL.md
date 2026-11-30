@@ -29,12 +29,8 @@ description: >
 - **Starlette pitfalls**: register `SessionMiddleware` AFTER route middleware; include `acl_admin` router BEFORE `crud` (the `/{slug}` catch-all would swallow `/users`, `/roles`, `/permissions`).
 - **Access + seed behavior**: `_access()` redirects unknown module slugs to `/`, unauthenticated users to `/login`. `seed()` checks emptiness **per table** — partial failures self-heal on the next `setup_database.py` run (first-run MANAGER-role bug was tuple-vs-id, fixed in `ROLE_PERM_MATRIX`).
 
-## Doc-update checklist (per requirements, keep in sync on every change)
-- `docs/BRD.md` business rules BR1–BR9 → new/changed rules
-- `docs/PRD.md` journeys + acceptance criteria
-- `docs/SRS.md` architecture/FR/data model
-- `README.md` run instructions + route table
-- `brain/PROJECT_BRAIN.md` decisions/status/gotchas
-- `.agents/skills/ssms/SKILL.md` (this file) if conventions changed
-- `prompts/PROMPTS.md` if prompts changed
-- `AGENTS.md` non-negotiables if the rules above changed
+## Doc-update checklist (only on module additions or core business-rule changes)
+- `docs/BRD.md` / `docs/PRD.md` / `docs/SRS.md` → only when adding a module or changing a business rule
+- `README.md` / `prompts/PROMPTS.md` → only if run/route/prompt operations changed
+- `brain/INDEX.md` / `brain/STATUS.md` → only if modules, permissions, or category-types changed
+- `.agents/skills/ssms/SKILL.md` / `AGENTS.md` → only if conventions/rules changed

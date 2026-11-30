@@ -5,7 +5,7 @@
 - **Stack:** FastAPI web app (Jinja2 server-rendered), PyMySQL raw SQL, MariaDB 10.4 `smart_27` at localhost (root, empty password). Python venv at `./venv`.
 - **Later phase:** Flutter mobile app will consume the same data model; integration feeds land in `intr_flag` flows — not built yet.
 
-## State as of 2026-11-18 (counts verified by `scripts/check_context.py`)
+## State as of 2026-11-30 (counts verified by `scripts/check_context.py`)
 - v1.0.0 complete and verified end-to-end (V-001): login, dashboard, 6 master modules, ACL admin, audit log.
 - Brand UX verified (V-002): parent picker, image upload, child-levels card, tree list, `is_leaf` invariant (D-009).
 - Outlet module verified (T-001): registry `app/modules.py:221`, hook `outlet_prepare` (D-010).
@@ -22,6 +22,7 @@
 - Visit Plan Representative Searchable Alignment verified (V-030 / T-049): Representative input in `visit-plan` and `rep-area` aligned with Delivery Man (`searchable=True`, label "Representative", placeholder "Type to search Representative…", default `-- Select Representative --`).
 - Outlet Beat Distributor Validation & Default Commercial Store Tagging verified (V-031 / T-050): Outlet ID (`client_id`) follows Employee ID pattern (hidden on create, readonly on edit with tabindex -1); Beat (`area_id`) distributor validation rejects unassigned beats; auto-records `depot_id`, `depot_name`, and default commercial store (`store_id`, `store_name`) on `sm_client`; level distributor select supported on depths 1-3.
 - Beat & Distributor List Filters verified (V-032 / T-051): "All Beat" (`area_id`) and "All Distributor" (`depot_id`) dropdown filters on `/outlet` and `/outlet-visit-plan` list pages.
+- Campaign Info Approved Rate & SSOT alignment verified (V-055 / T-057): Registered 18th master module `promo-approved-rate` (`sm_promo_approved_rate`, title "Approved Rate") under Campaign Info with `promo_approved_rate.{view,create,edit,delete,import}` (seeded permissions 81 → 86).
 
 ## Verified counts (re-run the checker, don't trust this list on drift)
 | What | Count | Canonical source |

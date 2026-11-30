@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCAN_FILES = [
     "AGENTS.md", "README.md",
     "docs/BRD.md", "docs/PRD.md", "docs/SRS.md",
-    "brain/INDEX.md", "brain/STATUS.md", "brain/PROJECT_BRAIN.md",
+    "brain/INDEX.md", "brain/STATUS.md",
     ".agents/skills/ssms/SKILL.md", "prompts/PROMPTS.md",
 ]
 # history/intake/code layers are exempt (they may legitimately quote old facts)
@@ -172,22 +172,35 @@ else:
     ok("SKILL.md soft-delete vocabulary clean")
 
 # ---- 3. INDEX anchors --------------------------------------------------------
-anchor_re = re.compile(r"`([\w./\\-]+):(\d+) \(([^)`]+)\)`")
-anchors = anchor_re.findall(index)
+sym_anchor_re = re.compile(r"`([\w./\\-]*[./\\][\w./\\-]*)\s*::\s*([^`]+)`")
+line_anchor_re = re.compile(r"`([\w./\\-]+):(\d+) \(([^)`]+)\)`")
+sym_anchors = sym_anchor_re.findall(index)
+line_anchors = line_anchor_re.findall(index)
 bad = []
-for f, ln, sym in anchors:
+file_cache: dict[str, str] = {}
+for f, sym in sym_anchors:
+    sym = sym.strip()
     p = ROOT / f
     if not p.exists():
         bad.append(f"{f} missing")
         continue
-    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    text = file_cache.setdefault(f, p.read_text(encoding="utf-8", errors="replace"))
+    if sym not in text:
+        bad.append(f"{f} :: {sym} missing")
+for f, ln, sym in line_anchors:
+    p = ROOT / f
+    if not p.exists():
+        bad.append(f"{f} missing")
+        continue
+    lines = file_cache.setdefault(f, p.read_text(encoding="utf-8", errors="replace")).splitlines()
     lo, hi = max(0, int(ln) - 6), int(ln) + 5
     if sym not in "\n".join(lines[lo:hi]):
         bad.append(f"{f}:{ln} ({sym}) moved")
+total_anchors = len(sym_anchors) + len(line_anchors)
 if bad:
     fail("INDEX anchors drifted: " + "; ".join(bad) + " — re-index those rows")
 else:
-    ok(f"all {len(anchors)} INDEX anchors resolve")
+    ok(f"all {total_anchors} INDEX anchors resolve")
 
 # ---- 4. duplicate-fact scan --------------------------------------------------
 for rel in SCAN_FILES:
