@@ -1228,92 +1228,16 @@ def supervisor_level_prepare(cid, data, existing=None, user=None):
     return None
 
 
-# ------------------------------------------------------------- rep_area (PSR Area Assignment)
-def rep_area_prepare(cid, data, existing=None, user=None):
-    rep_id = (data.get("rep_id") or "").strip()
-    if not rep_id:
-        return "Representative ID is required."
-    rep = q("SELECT rep_id, name, user_type FROM sm_rep WHERE cid=%s AND rep_id=%s AND status='ACTIVE'",
-            (cid, rep_id), one=True)
-    if not rep:
-        return f"Representative '{rep_id}' not found or inactive."
-    data["rep_id"] = rep["rep_id"]
-    data["rep_name"] = rep["name"]
-    data["rep_category"] = rep.get("user_type") or "rep"
-
-    area_id = (data.get("area_id") or "").strip()
-    if not area_id:
-        return "Area (Route or Beat) is required."
-    area = q("SELECT level_id, level_name, depth, depot_id, depot_name FROM sm_level WHERE cid=%s AND level_id=%s AND status='ACTIVE'",
-             (cid, area_id), one=True)
-    if not area:
-        return f"Area '{area_id}' not found in active Field Structure."
-    data["area_id"] = area["level_id"]
-    data["area_name"] = area["level_name"]
-    data["depot_id"] = (area.get("depot_id") or "-") or "-"
-    data["depot_name"] = (area.get("depot_name") or "-") or "-"
-
-    dup_where = "AND id<>%s" if existing else ""
-    dup_params = (cid, data["rep_id"], data["area_id"]) + ((existing["id"],) if existing else ())
-    dup = q(f"SELECT id FROM sm_rep_area WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE' {dup_where} LIMIT 1",
-            dup_params, one=True)
-    if dup:
-        return f"Representative '{rep_id}' is already assigned to area '{area_id}'."
-
-    if not (data.get("status") or "").strip():
-        data["status"] = "ACTIVE"
-    return None
-
-
-def rep_area_after_create(cid, row, user=None):
-    area_id = row.get("area_id")
-    if not area_id:
-        return
-    lvl = q("SELECT depth FROM sm_level WHERE cid=%s AND level_id=%s", (cid, area_id), one=True)
-    if not lvl:
-        return
-    depth = int(lvl.get("depth") or 0)
-    if depth == 2:  # Route assigned — cascade to child beats
-        beats = q("""SELECT level_id, level_name, depot_id, depot_name
-                     FROM sm_level
-                     WHERE cid=%s AND parent_level_id=%s AND depth=3 AND status='ACTIVE'""",
-                  (cid, area_id))
-        for b in beats:
-            exists = q("SELECT id FROM sm_rep_area WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE'",
-                       (cid, row["rep_id"], b["level_id"]), one=True)
-            if not exists:
-                x("""INSERT INTO sm_rep_area (cid, rep_id, rep_name, rep_category, area_id, area_name, depot_id, depot_name, status, created_on, created_by)
-                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'ACTIVE', NOW(), %s)""",
-                  (cid, row["rep_id"], row["rep_name"], row.get("rep_category", "rep"),
-                   b["level_id"], b["level_name"], b.get("depot_id") or "-", b.get("depot_name") or "-", user))
-            vp_exists = q("SELECT id FROM sm_visit_plan WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE'",
-                          (cid, row["rep_id"], b["level_id"]), one=True)
-            if not vp_exists:
-                x("""INSERT INTO sm_visit_plan (cid, rep_id, rep_name, area_id, area_name, depot_id, depot_name, order_col_day, delivery_day, seq_no, status, created_on, created_by)
-                     VALUES (%s, %s, %s, %s, %s, %s, %s, '-', '-', 1, 'ACTIVE', NOW(), %s)""",
-                  (cid, row["rep_id"], row["rep_name"], b["level_id"], b["level_name"],
-                   b.get("depot_id") or "-", b.get("depot_name") or "-", user))
-    elif depth == 3:  # Direct beat assigned
-        vp_exists = q("SELECT id FROM sm_visit_plan WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE'",
-                      (cid, row["rep_id"], area_id), one=True)
-        if not vp_exists:
-            x("""INSERT INTO sm_visit_plan (cid, rep_id, rep_name, area_id, area_name, depot_id, depot_name, order_col_day, delivery_day, seq_no, status, created_on, created_by)
-                 VALUES (%s, %s, %s, %s, %s, %s, %s, '-', '-', 1, 'ACTIVE', NOW(), %s)""",
-              (cid, row["rep_id"], row["rep_name"], area_id, row.get("area_name") or area_id,
-               row.get("depot_id") or "-", row.get("depot_name") or "-", user))
-
-
 # ------------------------------------------------------------- visit_plan (PSR Visit Plan)
-def _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note="-", user=None,
-                                 override_depot_id=None, override_depot_name=None):
-    """Synchronize visit plan rep and route/beat into sm_rep_area."""
+def _cascade_visit_plan_beats(cid, rep_id, area_id, status="ACTIVE", note="-", user=None,
+                              override_depot_id=None, override_depot_name=None):
+    """Cascade visit plan rep and route/beat into sm_visit_plan."""
     if not rep_id or not area_id:
         return
     rep = q("SELECT rep_id, name, user_type FROM sm_rep WHERE cid=%s AND rep_id=%s", (cid, rep_id), one=True)
     if not rep:
         return
     rep_name = rep.get("name") or "-"
-    rep_cat = rep.get("user_type") or "rep"
 
     area = q("SELECT level_id, level_name, depth, depot_id, depot_name, status FROM sm_level WHERE cid=%s AND level_id=%s",
              (cid, area_id), one=True)
@@ -1332,7 +1256,6 @@ def _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note="-"
                      FROM sm_level 
                      WHERE cid=%s AND parent_level_id=%s AND depth=3""",
                   (cid, area_id))
-        
         for b in beats:
             b_depot_id = override_depot_id if (override_depot_id and override_depot_id != "-") else (b.get("depot_id") or area_depot_id)
             b_depot_name = override_depot_name if (override_depot_name and override_depot_name != "-") else (b.get("depot_name") or area_depot_name)
@@ -1340,32 +1263,18 @@ def _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note="-"
 
     seq_no = 1
     for i, (target_id, target_name, depot_id, depot_name, area_status, area_depth) in enumerate(targets):
-        # exists = q("SELECT id, status FROM sm_rep_area WHERE cid=%s AND rep_id=%s AND area_id=%s",
-        #            (cid, rep_id, target_id), one=True)
-        seq_no = i+seq_no
-        
+        seq_no = i + seq_no
         exists = q("SELECT * FROM sm_visit_plan WHERE cid=%s AND rep_id=%s AND area_id=%s",
-                                  (cid, rep_id, target_id), one=True)
-        
+                   (cid, rep_id, target_id), one=True)
         if not exists:
-            # x("""INSERT INTO sm_rep_area (cid, rep_id, rep_name, rep_category, area_id, area_name, depot_id, depot_name, status, note, created_on, created_by)
-            #      VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s)""",
-            #   (cid, rep_id, rep_name, rep_cat, target_id, target_name, depot_id, depot_name, status, note or "-", user))
-            
             x("""INSERT INTO sm_visit_plan (cid, rep_id, rep_name, area_id, area_name, depot_id, depot_name, order_col_day, delivery_day, seq_no, status, field2, created_on, created_by)
-                                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s)""",
-                              (cid, rep_id, rep_name, target_id, target_name,
-                               depot_id or "-", depot_name or "-", "-", "-", seq_no, area_status, area_depth, user))
-            
+                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s)""",
+              (cid, rep_id, rep_name, target_id, target_name,
+               depot_id or "-", depot_name or "-", "-", "-", seq_no, area_status, area_depth, user))
         else:
-            # x("""UPDATE sm_rep_area 
-            #      SET status=%s, rep_name=%s, area_name=%s, depot_id=%s, depot_name=%s, note=%s, updated_on=NOW(), updated_by=%s 
-            #      WHERE id=%s""",
-            #   (status, rep_name, target_name, depot_id, depot_name, note or "-", user, exists["id"]))
-            
             x("""UPDATE sm_visit_plan 
-              SET status=%s, field2=%s, rep_id=%s, rep_name=%s, area_id=%s, area_name=%s, depot_id=%s, depot_name=%s, order_col_day=%s, delivery_day=%s, seq_no=%s, updated_on=NOW(), updated_by=%s 
-              WHERE id=%s""",
+                 SET status=%s, field2=%s, rep_id=%s, rep_name=%s, area_id=%s, area_name=%s, depot_id=%s, depot_name=%s, order_col_day=%s, delivery_day=%s, seq_no=%s, updated_on=NOW(), updated_by=%s 
+                 WHERE id=%s""",
               (area_status, area_depth, rep_id, rep_name, target_id, target_name, depot_id, depot_name, exists["order_col_day"], exists["delivery_day"], seq_no, user, exists["id"]))
 
 
@@ -1441,8 +1350,8 @@ def visit_plan_after_create(cid, row, user=None):
     area_id = row.get("area_id")
     if not rep_id or not area_id:
         return
-    _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status=row.get("status") or "ACTIVE", note=row.get("note") or "-", user=user,
-                                 override_depot_id=row.get("depot_id"), override_depot_name=row.get("depot_name"))
+    _cascade_visit_plan_beats(cid, rep_id, area_id, status=row.get("status") or "ACTIVE", note=row.get("note") or "-", user=user,
+                              override_depot_id=row.get("depot_id"), override_depot_name=row.get("depot_name"))
 
 
 def visit_plan_after_update(cid, old, new, user=None):
@@ -1450,30 +1359,8 @@ def visit_plan_after_update(cid, old, new, user=None):
     new_area = new.get("area_id")
     new_status = new.get("status") or "ACTIVE"
     if new_rep and new_area:
-        _sync_visit_plan_to_rep_area(cid, new_rep, new_area, status=new_status, note=new.get("note") or "-", user=user,
-                                     override_depot_id=new.get("depot_id"), override_depot_name=new.get("depot_name"))
-
-    old_rep = old.get("rep_id")
-    old_area = old.get("area_id")
-    if (old_rep != new_rep or old_area != new_area or new_status != "ACTIVE") and old_rep and old_area:
-        remaining = q("""SELECT id FROM sm_visit_plan 
-                         WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE' AND id<>%s LIMIT 1""",
-                      (cid, old_rep, old_area, new.get("id") or 0), one=True)
-        if not remaining:
-            lvl = q("SELECT depth FROM sm_level WHERE cid=%s AND level_id=%s", (cid, old_area), one=True)
-            areas_to_deact = [old_area]
-            if lvl and int(lvl.get("depth") or 0) == 2:
-                beats = q("SELECT level_id FROM sm_level WHERE cid=%s AND parent_level_id=%s AND depth=3", (cid, old_area))
-                for b in beats:
-                    child_rem = q("""SELECT id FROM sm_visit_plan 
-                                     WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE' AND id<>%s LIMIT 1""",
-                                  (cid, old_rep, b["level_id"], new.get("id") or 0), one=True)
-                    if not child_rem:
-                        areas_to_deact.append(b["level_id"])
-            target_status = new_status if new_status != "ACTIVE" else "PENDING"
-            for a_id in areas_to_deact:
-                x("UPDATE sm_rep_area SET status=%s, updated_on=NOW(), updated_by=%s WHERE cid=%s AND rep_id=%s AND area_id=%s",
-                  (target_status, user, cid, old_rep, a_id))
+        _cascade_visit_plan_beats(cid, new_rep, new_area, status=new_status, note=new.get("note") or "-", user=user,
+                                  override_depot_id=new.get("depot_id"), override_depot_name=new.get("depot_name"))
 
 
 def visit_plan_soft_delete(cid, rid, user=None):
@@ -1482,26 +1369,6 @@ def visit_plan_soft_delete(cid, rid, user=None):
         return 0, "Record not found."
     _, n = x("UPDATE sm_visit_plan SET status='PENDING', updated_on=NOW(), updated_by=%s WHERE cid=%s AND id=%s",
              (user, cid, rid))
-    rep_id = row.get("rep_id")
-    area_id = row.get("area_id")
-    if rep_id and area_id:
-        remaining = q("""SELECT id FROM sm_visit_plan 
-                         WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE' AND id<>%s LIMIT 1""",
-                      (cid, rep_id, area_id, rid), one=True)
-        if not remaining:
-            lvl = q("SELECT depth FROM sm_level WHERE cid=%s AND level_id=%s", (cid, area_id), one=True)
-            areas_to_deact = [area_id]
-            if lvl and int(lvl.get("depth") or 0) == 2:
-                beats = q("SELECT level_id FROM sm_level WHERE cid=%s AND parent_level_id=%s AND depth=3", (cid, area_id))
-                for b in beats:
-                    child_rem = q("""SELECT id FROM sm_visit_plan 
-                                     WHERE cid=%s AND rep_id=%s AND area_id=%s AND status='ACTIVE' AND id<>%s LIMIT 1""",
-                                  (cid, rep_id, b["level_id"], rid), one=True)
-                    if not child_rem:
-                        areas_to_deact.append(b["level_id"])
-            for a_id in areas_to_deact:
-                x("UPDATE sm_rep_area SET status='PENDING', updated_on=NOW(), updated_by=%s WHERE cid=%s AND rep_id=%s AND area_id=%s",
-                  (user, cid, rep_id, a_id))
     return n, None
 
 
@@ -1514,7 +1381,7 @@ def visit_plan_restore(cid, rid, user=None):
     rep_id = row.get("rep_id")
     area_id = row.get("area_id")
     if rep_id and area_id:
-        _sync_visit_plan_to_rep_area(cid, rep_id, area_id, status="ACTIVE", note=row.get("note") or "-", user=user)
+        _cascade_visit_plan_beats(cid, rep_id, area_id, status="ACTIVE", note=row.get("note") or "-", user=user)
     return n, None
 
 
@@ -1722,10 +1589,6 @@ HOOKS = {
     },
     "rep": {"prepare": rep_prepare},
     "supervisor_level": {"prepare": supervisor_level_prepare},
-    "rep_area": {
-        "prepare": rep_area_prepare,
-        "after_create": rep_area_after_create,
-    },
     "visit_plan": {
         "prepare": visit_plan_prepare,
         "after_create": visit_plan_after_create,

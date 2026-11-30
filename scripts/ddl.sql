@@ -19,6 +19,7 @@
 --   * stock balance      : sm_depot_stock_balance (Distributor Info, T-030)
 --   * depot rack stock   : sm_depot_rack_stock_balance (Distributor Info, T-045)
 --   * promo approved rate: sm_promo_approved_rate (Campaign Info, T-054)
+--   * removed sm_rep_area: PSR Area module & table removed (2026-11-30)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS `smart_27`.`sm_item_hierarchy` (
@@ -561,31 +562,6 @@ CREATE TABLE IF NOT EXISTS `smart_27`.`sm_supervisor_level` (
   `updated_by` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `CID_LEVEL_ID_LEVEL_DEPTH_NO` (`sup_id`, `level_id`, `level_depth_no`)
-) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ------------------------------------------------------------------
--- PSR Area (sm_rep_area): links PSR to Route - auto-cascades Beats
--- ------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS `smart_27`.`sm_rep_area` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `cid` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT 'SMART',
-  `rep_id` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `rep_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `rep_category` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `area_id` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `area_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `depot_id` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `depot_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT 'ACTIVE',
-  `field1` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `field2` int DEFAULT NULL,
-  `note` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_on` datetime DEFAULT NULL,
-  `created_by` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `updated_on` datetime DEFAULT NULL,
-  `updated_by` varchar(50) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `cid_rep_id_area_id` (`cid`, `rep_id`, `area_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------

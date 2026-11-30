@@ -41,7 +41,6 @@ DB coordinates can be overridden with env vars `SSMS_DB_HOST / SSMS_DB_PORT / SS
 | Field Structure | `/level` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Employee Master | `/rep` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Supervisor Area | `/supervisor-level` | client_id uniqueness, auto customer_type, distributor & store linking |
-| PSR Area | `/rep-area` | client_id uniqueness, auto customer_type, distributor & store linking |
 | PSR Visit Plan | `/visit-plan` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Outlet Visit Plan | `/outlet-visit-plan` | client_id uniqueness, auto customer_type, distributor & store linking |
 | Approved Rate | `/promo-approved-rate` | client_id uniqueness, auto customer_type, distributor & store linking |

@@ -1,5 +1,5 @@
 # SSMS Boot Card — Resume.md
-<!-- Synced with repo state at commit f781695 · Date: 2026-11-30 -->
+<!-- Synced with repo state at commit a99f979 · Date: 2026-11-30 -->
 
 > **Lean SSOT Boot Card:** Keep this file compact (< 4 KB). Detailed facts, decisions, and verification logs live **only** in their canonical homes (`brain/INDEX.md`, `brain/DECISIONS.md`, `brain/VERIFICATION_LOG.md`) to avoid token bloat.
 
@@ -18,7 +18,7 @@
 3. **Schema & Assets:** Keep frozen `scripts/ddl.sql` names (incl. `expiary_date`). Zero external CDNs (`app/static/vendor/` only).
 4. **Code Wins & Single Fact Home:** Code is canonical over docs. Never duplicate `brain/INDEX.md` §1 facts or `brain/DECISIONS.md` / `brain/VERIFICATION_LOG.md` entries here.
 
-## 3. Active Module Registry (18 Master Modules + ACL + Audit)
+## 3. Active Module Registry (17 Master Modules + ACL + Audit)
 | Slug | Title / Group | Table | Key Hook (`app/hooks.py`) |
 |---|---|---|---|
 | `brand` | Brand / *Item Info* | `sm_item_hierarchy` | `hierarchy_prepare` |
@@ -29,7 +29,6 @@
 | `level` | Field Structure / *Fieldforce Info* | `sm_level` | `level_prepare`, `level_after_update` |
 | `rep` | Employee / *Fieldforce Info* | `sm_rep` | `rep_prepare` |
 | `supervisor-level` | Supervisor Area / *Fieldforce Info* | `sm_supervisor_level` | `supervisor_level_prepare` |
-| `rep-area` | PSR Area / *Fieldforce Info* (hidden) | `sm_rep_area` | `rep_area_prepare` |
 | `visit-plan` | PSR Visit Plan / *Fieldforce Info* | `sm_visit_plan` | `visit_plan_prepare`, `visit_plan_after_create` |
 | `distributor` | Distributor / *Distributor Info* | `sm_depot` | `depot_prepare`, `depot_after_create` |
 | `distributor-store` | Distributor Store / *Distributor Info* | `sm_depot_store` | `depot_store_prepare` |
@@ -46,4 +45,4 @@
 - **Scoped reads:** Use `file :: symbol` anchors in `brain/INDEX.md` §2 to jump directly to target functions/dicts. Never read whole engine files or `bll_db.sql`.
 - **History on demand:** Read `brain/DECISIONS.md` (`D-001..D-048`) or `brain/VERIFICATION_LOG.md` (`V-001..V-055`) only when investigating past design choices.
 - **Doc sync:** Update `docs/BRD.md` / `PRD.md` / `SRS.md` only on module additions or core business-rule changes; skip for minor UI/filter tweaks.
-- **Checkpoint:** 18 master modules · 86 permissions · 43 category types · `scripts/check_context.py` clean. User runs git commands manually.
+- **Checkpoint:** 17 master modules · 81 permissions · 43 category types · `scripts/check_context.py` clean. User runs git commands manually.

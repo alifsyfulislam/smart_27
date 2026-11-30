@@ -1,4 +1,4 @@
-# INDEX — synced at commit f781695 · 2026-11-30
+# INDEX — synced at commit a99f979 · 2026-11-30
 
 The retrieval layer. Read this + `brain/STATUS.md` first; load everything else **only** as
 directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-independent) — verified by
@@ -15,9 +15,9 @@ directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-i
 | Default distributor stores | `{depot_id}140` Commercial / `{depot_id}170` Damage | `app/hooks.py :: depot_after_create` |
 | `is_leaf` invariant | `1` iff no ACTIVE child | `app/hooks.py :: _recompute_is_leaf` |
 | Item status cascade | non-active item status pushed to its batch rows | `app/hooks.py :: item_soft_delete` |
-| Permission catalogue | 86 seeded | `scripts/setup_database.py :: SEED_PERMISSIONS` |
+| Permission catalogue | 81 seeded | `scripts/setup_database.py :: SEED_PERMISSIONS` |
 | Category-type values | 43 seeded (incl. OUTLET_CATEGORY/OUTLET_SUB_CATEGORY, EMP_DESIGNATION, EMP_USER_TYPE, WEEK_DAYS, FREQUENCY_TYPE) | `scripts/setup_database.py :: SEED_CATEGORY_TYPES` |
-| Module registry | 18 master modules | `app/modules.py :: MODULES` |
+| Module registry | 17 master modules | `app/modules.py :: MODULES` |
 | Hook registry | one entry per module | `app/hooks.py :: HOOKS` |
 | Frozen schema names | incl. typo `expiary_date` | `scripts/ddl.sql` (header = change-log) |
 | Run command + admin creds + DB coords | — | `AGENTS.md` (How to verify / nn5) |
@@ -43,7 +43,6 @@ directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-i
 | level | sm_level | `app/modules.py :: "level"` | `app/hooks.py :: level_prepare` + HOOKS `level` | level | /level | top-level, distributor | PRD §2.4, SRS §2 FR4.10 |
 | rep | sm_rep | `app/modules.py :: "rep"` | `app/hooks.py :: rep_prepare` + HOOKS `rep` | rep | /rep | category-type, distributor | PRD §2.4, SRS §2 FR4.11 |
 | supervisor-level | sm_supervisor_level | `app/modules.py :: "supervisor-level"` | `app/hooks.py :: supervisor_level_prepare` + HOOKS `supervisor_level` | supervisor_level | /supervisor-level | rep, top-level, level | PRD §2.4, SRS §2 FR4.12 |
-| rep-area | sm_rep_area | `app/modules.py :: "rep-area"` | `app/hooks.py :: rep_area_prepare` + HOOKS `rep_area` | rep_area | /rep-area | rep, level | PRD §2.4, SRS §2 FR4.13 |
 | visit-plan | sm_visit_plan | `app/modules.py :: "visit-plan"` | `app/hooks.py :: visit_plan_prepare` + HOOKS `visit_plan` | visit_plan | /visit-plan | rep, level | PRD §2.4, SRS §2 FR4.14 |
 | outlet-visit-plan | sm_client_visit_plan | `app/modules.py :: "outlet-visit-plan"` | `app/hooks.py :: outlet_visit_plan_prepare` + HOOKS `client_visit_plan` | client_visit_plan | /outlet-visit-plan | outlet, level | PRD §2.4, SRS §2 FR4.15 |
 

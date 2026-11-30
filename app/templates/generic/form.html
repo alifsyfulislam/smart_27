@@ -220,7 +220,7 @@
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
               {% endif %}
             </div>
-            {% elif slug in ['visit-plan','rep-area'] and s.name == 'area_id' %}
+            {% elif slug == 'visit-plan' and s.name == 'area_id' %}
             <div class="field" id="field-wrap-visit_plan_tier">
               <label>Hierarchy Level Tier Filter</label>
               {% if a == 'View' %}
@@ -1055,7 +1055,7 @@
       updateDepthBadge();
     })();
     {% endif %}
-    {% if slug in ['visit-plan','rep-area'] %}
+    {% if slug == 'visit-plan' %}
     // visit-plan: hierarchy level tier filter (Route / Beat) + badge
     (function () {
       var tierSelect = document.getElementById("f-visit_plan_tier");

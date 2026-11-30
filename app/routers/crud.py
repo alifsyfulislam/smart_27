@@ -341,7 +341,7 @@ def _record_key(m, row):
         "brand": "level_id", "item": "item_id", "item-batch": "batch_id",
         "rack": "rack_id", "depot-stock-balance": "id", "depot-rack-stock-balance": "id",
         "top-level": "level_id", "level": "level_id", "rep": "rep_id",
-        "supervisor-level": "id", "rep-area": "id", "visit-plan": "id",
+        "supervisor-level": "id", "visit-plan": "id",
         "outlet-visit-plan": "id",
         "distributor": "depot_id", "distributor-store": "store_id",
         "outlet": "client_id", "category-type": "id",
@@ -354,7 +354,7 @@ def key_col_of(m):
         "brand": "level_id", "item": "item_id", "item-batch": "batch_id",
         "rack": "rack_id", "depot_stock_balance": "id", "depot_rack_stock_balance": "id",
         "top_level": "level_id", "level": "level_id", "rep": "rep_id",
-        "supervisor_level": "sup_id", "rep_area": "rep_id", "visit_plan": "rep_id",
+        "supervisor_level": "sup_id", "visit_plan": "rep_id",
         "client_visit_plan": "client_id",
         "distributor": "depot_id", "depot_store": "store_id",
         "outlet": "client_id", "category_type": "cat_type_id",
@@ -557,29 +557,6 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
             ))
 
         field_opts["level_id"] = opts
-
-    elif slug == "rep-area":
-        field_opts["rep_id"] = [("", "-- Select Representative --")] + [
-            (r["rep_id"], f"{r['rep_id']} | {r['name']}")
-            for r in q("SELECT rep_id, name FROM sm_rep WHERE cid=%s AND (user_type='rep' OR designation_id='PSR') ORDER BY rep_id", (config.CID,))
-        ]
-        
-        fld_rows = q("""SELECT level_id, level_name, depth, parent_level_id, parent_level_name, depot_id, depot_name 
-                                FROM sm_level 
-                                WHERE cid=%s AND depth IN (2, 3)
-                                ORDER BY depth, level_id""", (config.CID,))
-        opts = []
-        for r in fld_rows:
-            d = int(r.get("depth") or 0)
-            if d == 2:
-                depot_suffix = f" (Depot: {r['depot_name']})" if r.get("depot_name") and r["depot_name"] != "-" else ""
-                label = f"[Route] {r['level_id']} | {r['level_name']}{depot_suffix}"
-                opts.append((r["level_id"], label, "tier_route", 2, "Route (Depth 2)"))
-            elif d == 3:
-                parent_suffix = f" (Route: {r['parent_level_id']} - {r['parent_level_name']})" if r.get("parent_level_name") else f" (Route: {r['parent_level_id']})"
-                label = f"[Beat] {r['level_id']} | {r['level_name']}{parent_suffix}"
-                opts.append((r["level_id"], label, "tier_beat", 3, "Beat (Depth 3)"))
-        field_opts["area_id"] = opts
 
     elif slug == "visit-plan":
         field_opts["rep_id"] = [("", "-- Select Representative --")] + [
