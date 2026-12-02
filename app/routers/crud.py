@@ -563,23 +563,19 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
             (r["rep_id"], f"{r['rep_id']} | {r['name']}")
             for r in q("SELECT rep_id, name FROM sm_rep WHERE cid=%s AND (user_type='rep' OR designation_id='PSR') ORDER BY rep_id", (config.CID,))
         ]
-        
-        fld_rows = q("""SELECT level_id, level_name, depth, parent_level_id, parent_level_name, depot_id, depot_name 
-                        FROM sm_level 
-                        WHERE cid=%s AND depth IN (2, 3)
-                        ORDER BY depth, level_id""", (config.CID,))
-        opts = []
-        for r in fld_rows:
-            d = int(r.get("depth") or 0)
-            if d == 2:
-                depot_suffix = f" (Depot: {r['depot_name']})" if r.get("depot_name") and r["depot_name"] != "-" else ""
-                label = f"[Route] {r['level_id']} | {r['level_name']}{depot_suffix}"
-                opts.append((r["level_id"], label, "tier_route", 2, "Route (Depth 2)"))
-            elif d == 3:
-                parent_suffix = f" (Route: {r['parent_level_id']} - {r['parent_level_name']})" if r.get("parent_level_name") else f" (Route: {r['parent_level_id']})"
-                label = f"[Beat] {r['level_id']} | {r['level_name']}{parent_suffix}"
-                opts.append((r["level_id"], label, "tier_beat", 3, "Beat (Depth 3)"))
-        field_opts["area_id"] = opts
+        route_opts = q("""SELECT level_id, level_name FROM sm_level
+                          WHERE cid=%s AND depth=2 AND status='ACTIVE'
+                          ORDER BY level_id""", (config.CID,))
+        beat_opts = q("""SELECT level_id, level_name, parent_level_id, parent_level_name
+                         FROM sm_level
+                         WHERE cid=%s AND depth=3 AND status='ACTIVE'
+                         ORDER BY level_id""", (config.CID,))
+        context["route_opts"] = route_opts
+        context["beat_opts"] = beat_opts
+        context["route_map"] = {r["level_id"]: r["level_name"] for r in route_opts}
+        context["beat_route_map"] = {b["level_id"]: b["parent_level_id"] for b in beat_opts}
+        context["beat_map"] = {b["level_id"]: b["level_name"] for b in beat_opts}
+        field_opts["area_id"] = [(b["level_id"], f"{b['level_id']} | {b['level_name']}") for b in beat_opts]
 
         field_opts["d_man_id"] = [("", "-- Select Delivery Man --")] + [
             (r["rep_id"], f"{r['rep_id']} | {r['name']}")
@@ -1312,9 +1308,13 @@ async def module_template(request: Request, slug: str):
                "distributor": {"depot_id": "131313", "name": "Sample Distributor"},
                "distributor-store": {"depot_id": "131313", "store_id": "131313140",
                                      "store_name": "Commercial", "store_type": "COMMERCIAL"},
-               "outlet": {"client_id": "OUT001", "name": "Sample Outlet", "category_id": "OC001",
-                          "sub_category_id": "OSC001", "depot_id": "131313", "store_id": "131313140",
-                          "contact_no1": "017000000000"},
+               "outlet": {"name": "Sample Outlet", "area_id": "B0001", "category_id": "OC001",
+                          "sub_category_id": "OSC001", "contact_no1": "017000000000"},
+               "rep": {"user_type": "rep", "designation_id": "PSR", "rep_username": "psr001",
+                       "name": "Sample PSR", "mobile_no": "01700000000"},
+               "visit-plan": {"rep_id": "PSR0001", "area_id": "B0001", "d_man_id": "", "seq_no": 1},
+               "outlet-visit-plan": {"area_id": "B0001", "client_id": "1000001", "frequency": "WEEKLY",
+                                     "w1": "1", "sat": "1"},
                "category-type": {"type_name": "STORE_TYPE", "cat_type_id": "EXAMPLE",
                                  "cat_type_name": "Example"}}
     ws.append([example.get(slug, {}).get(c, "") for c in m["excel_cols"]])
@@ -1350,7 +1350,7 @@ async def module_upload(request: Request, slug: str):
         set_flash(request, "danger", "The uploaded file is empty.")
         return RedirectResponse(f"/{slug}", status_code=303)
     header = [str(h or "").strip().lower().replace(" ", "_") for h in rows[0]]
-    idx = {c: i for i, c in enumerate(m["excel_cols"]) if c in header}
+    idx = {c: header.index(c) for c in m["excel_cols"] if c in header}
     missing = [c for c in m["excel_cols"] if c not in idx]
     if missing:
         set_flash(request, "danger", f"Template mismatch — missing column(s): {', '.join(missing)}. Download the template again.")
@@ -1366,16 +1366,18 @@ async def module_upload(request: Request, slug: str):
             spec = next((s for s in m["form_fields"] if s["name"] == col), None)
             if spec and spec["type"] == "int":
                 try:
-                    val = int(float(val)) if val not in (None, "") else 0
+                    val = int(float(val)) if val not in (None, "") else (spec["default"] if spec.get("default") is not None else 0)
                 except (TypeError, ValueError):
-                    val = 0
+                    val = spec["default"] if spec.get("default") is not None else 0
             elif spec and spec["type"] == "float":
                 try:
-                    val = float(val) if val not in (None, "") else 0.0
+                    val = float(val) if val not in (None, "") else (spec["default"] if spec.get("default") is not None else 0.0)
                 except (TypeError, ValueError):
-                    val = 0.0
+                    val = spec["default"] if spec.get("default") is not None else 0.0
             else:
                 val = "" if val is None else str(val).strip()
+                if not val and spec and spec["type"] == "select" and spec.get("default") is not None:
+                    val = str(spec["default"])
             data[col] = val
             if col == "status" and not val:
                 data[col] = "ACTIVE"

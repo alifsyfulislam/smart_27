@@ -1,4 +1,4 @@
-# INDEX — synced at commit fcc852f · 2026-11-30
+# INDEX — synced at commit b85bf7c · 2026-12-02
 
 The retrieval layer. Read this + `brain/STATUS.md` first; load everything else **only** as
 directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-independent) — verified by

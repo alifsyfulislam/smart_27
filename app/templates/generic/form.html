@@ -220,41 +220,7 @@
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
               {% endif %}
             </div>
-            {% elif slug == 'visit-plan' and s.name == 'area_id' %}
-            <div class="field" id="field-wrap-visit_plan_tier">
-              <label>Hierarchy Level Tier Filter</label>
-              {% if a == 'View' %}
-                <div>{{ 'Beat' if (data.get('area_id') or '').startswith('B') else ('Route' if (data.get('area_id') or '').startswith('R') else '—') }}</div>
-              {% else %}
-                <select id="f-visit_plan_tier">
-                  <option value="">-- All (Routes & Beats) --</option>
-                  <!-- <option value="tier_route">Route (Depth 2)</option> -->
-                  <option value="tier_beat">Beat (Depth 3)</option>
-                </select>
-                <div class="hint">Filter hierarchy levels between Routes and Beats.</div>
-              {% endif %}
-            </div>
-            <div class="field" id="field-wrap-area_id">
-              <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
-              {% if a == 'View' %}
-                <div>{{ data.get('area_id') }} — {{ data.get('area_name') or '' }}</div>
-              {% else %}
-                <select name="area_id" id="f-area_id" required
-                        data-searchable data-search-placeholder="Type to search Route or Beat (ID / Name / Parent)…">
-                  <option value="">-- Select Route / Beat --</option>
-                  {% for o in (field_opts.get('area_id') or []) %}
-                  <option value="{{ o[0] }}"
-                          data-tier="{{ o[2] if o|length > 2 else '' }}"
-                          data-depth="{{ o[3] if o|length > 3 else '' }}"
-                          data-depth-label="{{ o[4] if o|length > 4 else '' }}"
-                          {{ 'selected' if (data.get('area_id')|string)|upper == (o[0]|string)|upper }}>{{ o[1] }}</option>
-                  {% endfor %}
-                </select>
-                <div id="visit-plan-level-badge" class="hint" style="margin-top: 4px; font-weight: 600; color: #1e40af;"></div>
-                {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
-              {% endif %}
-            </div>
-            {% elif (slug in ['outlet', 'outlet-visit-plan']) and s.name == 'area_id' %}
+            {% elif (slug in ['outlet', 'outlet-visit-plan', 'visit-plan']) and s.name == 'area_id' %}
             <div class="field" id="field-wrap-beat_route_filter">
               <label>Filter Beat by Route (Optional)</label>
               {% if a == 'View' %}
@@ -1055,77 +1021,7 @@
       updateDepthBadge();
     })();
     {% endif %}
-    {% if slug == 'visit-plan' %}
-    // visit-plan: hierarchy level tier filter (Route / Beat) + badge
-    (function () {
-      var tierSelect = document.getElementById("f-visit_plan_tier");
-      var areaSelect = document.getElementById("f-area_id");
-      var badge = document.getElementById("visit-plan-level-badge");
-      if (!areaSelect) return;
-
-      var masterOpts = Array.from(areaSelect.options);
-
-      function updateBadge() {
-        if (!badge) return;
-        var selectedOpt = areaSelect.options[areaSelect.selectedIndex];
-        if (selectedOpt && selectedOpt.value && selectedOpt.dataset.depthLabel) {
-          badge.textContent = "Selected: " + selectedOpt.dataset.depthLabel;
-        } else {
-          badge.textContent = "";
-        }
-      }
-
-      function filterByTier(tier) {
-        var currentVal = areaSelect.value;
-        areaSelect.innerHTML = "";
-        var placeholder = document.createElement("option");
-        placeholder.value = "";
-        if (tier && tierSelect && tierSelect.selectedIndex >= 0) {
-          placeholder.textContent = "-- Select Level in " + tierSelect.options[tierSelect.selectedIndex].text + " --";
-        } else {
-          placeholder.textContent = "-- Select Route / Beat --";
-        }
-        areaSelect.appendChild(placeholder);
-
-        masterOpts.forEach(function (o) {
-          if (!o.value) return;
-          if (!tier || o.dataset.tier === tier) {
-            areaSelect.appendChild(o.cloneNode(true));
-          }
-        });
-
-        if (currentVal && areaSelect.querySelector('option[value="' + currentVal + '"]')) {
-          areaSelect.value = currentVal;
-        } else {
-          areaSelect.value = "";
-        }
-
-        areaSelect.dispatchEvent(new Event("ssms-refresh"));
-        updateBadge();
-      }
-
-      if (tierSelect) {
-        tierSelect.addEventListener("change", function () {
-          filterByTier(tierSelect.value);
-        });
-
-        var initialVal = "{{ data.get('area_id') or '' }}";
-        if (initialVal) {
-          var matchingOpt = masterOpts.find(function (o) { return o.value === initialVal; });
-          if (matchingOpt && matchingOpt.dataset.tier) {
-            tierSelect.value = matchingOpt.dataset.tier;
-            filterByTier(matchingOpt.dataset.tier);
-            areaSelect.value = initialVal;
-            areaSelect.dispatchEvent(new Event("ssms-refresh"));
-          }
-        }
-      }
-
-      areaSelect.addEventListener("change", updateBadge);
-      updateBadge();
-    })();
-    {% endif %}
-    {% if slug in ('outlet', 'outlet-visit-plan') %}
+    {% if slug in ('outlet', 'outlet-visit-plan', 'visit-plan') %}
     // Filter Beat options by Route
     (function () {
       var routeSelect = document.getElementById("f-beat-route-filter");
