@@ -1490,7 +1490,13 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
     else:
         data["depot_id"], data["depot_name"] = "ALL", "ALL"
 
-    brand_id = (data.get("brand_id") or "").strip()
+    brand_raw = (data.get("brand_id") or "").strip()
+    if "|" in brand_raw:
+        brand_id, w_from_brand = [p.strip() for p in brand_raw.split("|", 1)]
+        if not data.get("weight"):
+            data["weight"] = w_from_brand
+    else:
+        brand_id = brand_raw
     if not brand_id:
         return "Brand is required."
     brand = q("""SELECT brand_name FROM sm_item WHERE cid=%s AND brand_id=%s

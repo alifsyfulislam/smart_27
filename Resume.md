@@ -1,5 +1,5 @@
 # SSMS Boot Card — Resume.md
-<!-- Synced with repo state at commit 86b9187 · Date: 2026-12-02 -->
+<!-- Synced with repo state at commit 32ea9b2 · Date: 2026-12-02 -->
 
 > **Lean SSOT Boot Card:** Keep this file compact (< 4 KB). Detailed facts, decisions, and verification logs live **only** in their canonical homes (`brain/INDEX.md`, `brain/DECISIONS.md`, `brain/VERIFICATION_LOG.md`) to avoid token bloat.
 

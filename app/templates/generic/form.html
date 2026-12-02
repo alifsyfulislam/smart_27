@@ -15,7 +15,7 @@
     <form method="post" {% if has_image %}enctype="multipart/form-data"{% endif %} action="{{ '/%s/create' % slug if a == 'Create' else ('/%s/edit/%s' % (slug, row['id']) if a == 'Edit' else '#') }}">
       <div class="form-grid">
         {% for s in m.form_fields %}
-          {% if s.in_form is defined and not s.in_form and (a != 'View' or s.name in ('town_id', 'name')) %}
+          {% if s.in_form is defined and not s.in_form and (a != 'View' or s.name in ('town_id', 'name', 'weight')) %}
             {# skip fields marked not in form #}
           {% elif a == 'Create' and s.hide_on_create %}
             <input type="hidden" name="{{ s.name }}" id="f-{{ s.name }}" value="">
@@ -310,19 +310,23 @@
             {% endif %}
           </div>
             {% elif slug == 'promo-approved-rate' and s.name in ('cl_category_id', 'brand_id') %}
-            {% set cph = {'cl_category_id': '-- ALL Outlet Category --', 'brand_id': '-- Select Brand --'}[s.name] %}
+            {% set cph = {'cl_category_id': '-- ALL Outlet Category --', 'brand_id': '-- Select Brand & Weight --'}[s.name] %}
             {% set vname_col = {'cl_category_id': 'cl_category_name', 'brand_id': 'brand_name'}[s.name] %}
             <div class="field" id="field-wrap-{{ s.name }}">
               <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
               {% if a == 'View' %}
                 <div>{{ data.get(s.name) }}{% if data.get(vname_col) and data.get(vname_col) != 'ALL' %} — {{ data.get(vname_col) }}{% endif %}</div>
               {% else %}
+                {% set cur_val = (data.get(s.name)|string) %}
+                {% set cur_w = (data.get('weight')|string) %}
+                {% set cur_w_norm = (cur_w|float|int|string) if (cur_w and cur_w|float == cur_w|float|int) else cur_w %}
+                {% set cur_bw = (cur_val ~ '|' ~ cur_w_norm) if (s.name == 'brand_id' and cur_val and '|' not in cur_val and cur_w) else cur_val %}
                 <select name="{{ s.name }}" id="f-{{ s.name }}" {{ 'required' if s.required and a == 'Create' }}
                         {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
                         data-searchable data-search-placeholder="Type to search {{ s.label }}…">
                   <option value="">{{ cph }}</option>
                   {% for o in (field_opts.get(s.name) or s.options or []) %}
-                  <option value="{{ o[0] }}" {{ 'selected' if (data.get(s.name)|string)|upper == (o[0]|string)|upper }}>{{ o[1] }}</option>
+                  <option value="{{ o[0] }}" {{ 'selected' if cur_bw|upper == (o[0]|string)|upper }}>{{ o[1] }}</option>
                   {% endfor %}
                 </select>
                 {% if a == 'Edit' and s.readonly_on_edit %}<input type="hidden" name="{{ s.name }}" value="{{ data.get(s.name) }}">{% endif %}
@@ -361,26 +365,6 @@
               {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
             </div>
             {% endif %}
-          {% elif slug == 'promo-approved-rate' and s.name == 'weight' %}
-          <div class="field" id="field-wrap-weight">
-            <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
-            {% if a == 'View' %}
-              <div>{{ data.get('weight') }}</div>
-            {% else %}
-              {% set cur_w = (data.get('weight')|string) %}
-              <select name="weight" id="f-weight" {{ 'required' if s.required and a == 'Create' }}
-                      {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
-                      data-searchable data-search-placeholder="Type to search Weight…">
-                <option value="">-- Select Weight --</option>
-                {% for bw in (brand_weight_opts or []) %}
-                <option value="{{ bw[1] }}" data-brand="{{ bw[0] }}"
-                        {{ 'selected' if cur_w and (cur_w|float == bw[1]|float) }}>{{ bw[1] }}</option>
-                {% endfor %}
-              </select>
-              {% if a == 'Edit' and s.readonly_on_edit %}<input type="hidden" name="weight" value="{{ data.get('weight') }}">{% endif %}
-              {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
-            {% endif %}
-          </div>
           {% elif s.type == 'textarea' %}
           <div class="field full">
             <label>{{ s.label }}</label>
@@ -1192,49 +1176,6 @@
       } else if (catSelect && catSelect.value) {
         filterOutlets();
       }
-    })();
-    {% endif %}
-    {% if slug == 'promo-approved-rate' %}
-    // promo-approved-rate: dynamic cascading Brand -> Weight (from sm_item)
-    (function () {
-      var brandSelect = document.getElementById("f-brand_id");
-      var weightSelect = document.getElementById("f-weight");
-      if (!brandSelect || !weightSelect) return;
-
-      var masterWeightOpts = Array.from(weightSelect.options);
-
-      function filterWeights(brandId) {
-        var currentVal = weightSelect.value;
-        weightSelect.innerHTML = "";
-        var placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = brandId ? "-- Select Weight --" : "-- Select Brand first --";
-        weightSelect.appendChild(placeholder);
-
-        var seen = {};
-        masterWeightOpts.forEach(function (o) {
-          if (!o.value) return;
-          if (!brandId || o.dataset.brand === brandId) {
-            if (!seen[o.value]) {
-              seen[o.value] = true;
-              weightSelect.appendChild(o.cloneNode(true));
-            }
-          }
-        });
-
-        if (currentVal && weightSelect.querySelector('option[value="' + currentVal + '"]')) {
-          weightSelect.value = currentVal;
-        } else {
-          weightSelect.value = "";
-        }
-        weightSelect.dispatchEvent(new Event("ssms-refresh"));
-      }
-
-      brandSelect.addEventListener("change", function () {
-        filterWeights(brandSelect.value);
-      });
-
-      filterWeights(brandSelect.value);
     })();
     {% endif %}
   </script>

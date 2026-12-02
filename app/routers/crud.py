@@ -251,8 +251,8 @@ def _brand_opts_from_hierarchy():
 
 def _brand_opts_from_items():
     """Brand filter options — brands that actually occur on ACTIVE items."""
-    return [(r["brand_id"], f"{r['brand_id']} | {r['brand_name']}" if r["brand_name"] else r["brand_id"])
-            for r in q("""SELECT DISTINCT brand_id, brand_name FROM sm_item
+    return [(r["brand_id"], f"{r['brand_id']} | {r['brand_name']} | {r['weight']}" if r["brand_name"] else r["brand_id"])
+            for r in q("""SELECT DISTINCT brand_id, brand_name, weight FROM sm_item
                           WHERE cid=%s AND status='ACTIVE'
                             AND brand_id IS NOT NULL AND brand_id NOT IN ('', '-')
                           ORDER BY brand_name""", (config.CID,))]
@@ -623,7 +623,17 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
 
     elif slug == "promo-approved-rate":
         field_opts["cl_category_id"] = _cat_options("OUTLET_CATEGORY")
-        field_opts["brand_id"] = _brand_opts_from_items()
+        bw_rows = q(
+            """SELECT DISTINCT brand_id, brand_name, weight FROM sm_item
+               WHERE cid=%s AND status='ACTIVE'
+                 AND brand_id IS NOT NULL AND brand_id NOT IN ('', '-')
+                 AND weight IS NOT NULL AND weight > 0
+               ORDER BY brand_name, weight""", (config.CID,))
+        field_opts["brand_id"] = [
+            (f"{r['brand_id']}|{str(int(float(r['weight']))) if float(r['weight']).is_integer() else str(float(r['weight']))}",
+             f"{r['brand_id']} | {r['brand_name'] or r['brand_id']} — {str(int(float(r['weight']))) if float(r['weight']).is_integer() else str(float(r['weight']))}")
+            for r in bw_rows
+        ]
         route_opts = q("""SELECT level_id, level_name FROM sm_level
                           WHERE cid=%s AND depth=2 AND status='ACTIVE'
                           ORDER BY level_id""", (config.CID,))
@@ -645,15 +655,6 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
         field_opts["area_id"] = [("", "-- Select Beat (Optional) --")] + [
             (b["level_id"], f"{b['level_id']} | {b['level_name']}") for b in beat_opts]
         field_opts["client_id"] = [(c["client_id"], f"{c['client_id']} | {c['name']}") for c in outlet_opts]
-        weight_rows = q(
-            """SELECT DISTINCT brand_id, weight FROM sm_item
-               WHERE cid=%s AND status='ACTIVE' AND weight IS NOT NULL AND weight > 0
-               ORDER BY brand_id, weight""", (config.CID,))
-        context["brand_weight_opts"] = [
-            (r["brand_id"],
-             str(int(float(r["weight"]))) if float(r["weight"]).is_integer() else str(float(r["weight"])))
-            for r in weight_rows
-        ]
 
     elif slug == "level":
         context["top_level_terrs"] = q(
