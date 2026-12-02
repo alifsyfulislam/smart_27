@@ -4,6 +4,7 @@ Features per module: create, view, edit, soft delete (status PENDING),
 restore, template-based Excel batch upload + template download, search,
 filters and pagination.
 """
+import calendar
 import io
 import json
 import os
@@ -605,7 +606,7 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
                          FROM sm_level
                          WHERE cid=%s AND depth=3 AND status='ACTIVE'
                          ORDER BY level_id""", (config.CID,))
-        outlet_opts = q("""SELECT client_id, name, area_id, area_name
+        outlet_opts = q("""SELECT client_id, name, area_id, area_name, category_id, category_name
                            FROM sm_client
                            WHERE cid=%s AND status='ACTIVE'
                            ORDER BY name""", (config.CID,))
@@ -622,13 +623,37 @@ def _form_context(m, context, action, row=None, data=None, error=None, parent_op
 
     elif slug == "promo-approved-rate":
         field_opts["cl_category_id"] = _cat_options("OUTLET_CATEGORY")
-        field_opts["client_id"] = [
-            (c["client_id"], f"{c['client_id']} | {c['name']}") for c in q(
-                """SELECT client_id, name FROM sm_client WHERE cid=%s AND status='ACTIVE'
-                   ORDER BY name LIMIT 300""", (config.CID,))]
         field_opts["brand_id"] = _brand_opts_from_items()
-        context["client_map"] = {c["client_id"]: c["name"] for c in q(
-            "SELECT client_id, name FROM sm_client WHERE cid=%s", (config.CID,))}
+        route_opts = q("""SELECT level_id, level_name FROM sm_level
+                          WHERE cid=%s AND depth=2 AND status='ACTIVE'
+                          ORDER BY level_id""", (config.CID,))
+        beat_opts = q("""SELECT level_id, level_name, parent_level_id, parent_level_name
+                         FROM sm_level
+                         WHERE cid=%s AND depth=3 AND status='ACTIVE'
+                         ORDER BY level_id""", (config.CID,))
+        outlet_opts = q("""SELECT client_id, name, area_id, area_name, category_id, category_name
+                           FROM sm_client
+                           WHERE cid=%s AND status='ACTIVE'
+                           ORDER BY name""", (config.CID,))
+        context["route_opts"] = route_opts
+        context["beat_opts"] = beat_opts
+        context["outlet_opts"] = outlet_opts
+        context["route_map"] = {r["level_id"]: r["level_name"] for r in route_opts}
+        context["beat_route_map"] = {b["level_id"]: b["parent_level_id"] for b in beat_opts}
+        context["beat_map"] = {b["level_id"]: b["level_name"] for b in beat_opts}
+        context["client_map"] = {c["client_id"]: c["name"] for c in outlet_opts}
+        field_opts["area_id"] = [("", "-- Select Beat (Optional) --")] + [
+            (b["level_id"], f"{b['level_id']} | {b['level_name']}") for b in beat_opts]
+        field_opts["client_id"] = [(c["client_id"], f"{c['client_id']} | {c['name']}") for c in outlet_opts]
+        weight_rows = q(
+            """SELECT DISTINCT brand_id, weight FROM sm_item
+               WHERE cid=%s AND status='ACTIVE' AND weight IS NOT NULL AND weight > 0
+               ORDER BY brand_id, weight""", (config.CID,))
+        context["brand_weight_opts"] = [
+            (r["brand_id"],
+             str(int(float(r["weight"]))) if float(r["weight"]).is_integer() else str(float(r["weight"])))
+            for r in weight_rows
+        ]
 
     elif slug == "level":
         context["top_level_terrs"] = q(
@@ -712,11 +737,17 @@ async def module_create_form(request: Request, slug: str):
         context["type_names"] = [r["type_name"] for r in
                                  q("SELECT DISTINCT type_name FROM sm_category_type WHERE cid=%s ORDER BY type_name",
                                    (config.CID,))]
+    init_data = {s["name"]: (s["default"] if s["type"] in ("select", "int", "float", "date") else "")
+                 for s in m["form_fields"]}
+    if slug == "promo-approved-rate":
+        today = datetime.today()
+        last_day = calendar.monthrange(today.year, today.month)[1]
+        init_data["from_date"] = f"{today.year:04d}-{today.month:02d}-01"
+        init_data["to_date"] = f"{today.year:04d}-{today.month:02d}-{last_day:02d}"
     from ..main import templates
     return templates.TemplateResponse(
         request, "generic/form.html",
-        _form_context(m, context, "Create", data={s["name"]: (s["default"] if s["type"] in ("select", "int", "float", "date") else "")
-                                                 for s in m["form_fields"]},
+        _form_context(m, context, "Create", data=init_data,
                       parent_opts=parent_opts, item_opts=item_opts, depot_opts=depot_opts))
 
 
@@ -749,6 +780,8 @@ async def module_create(request: Request, slug: str):
     if slug == "item" or (m.get("create_hook") == "item"):
         for fkey in ("company_id", "brand_id", "type_id", "flavor_id"):
             data[fkey] = (form.get(fkey) or "").strip()
+    elif slug == "promo-approved-rate":
+        data["area_id"] = (form.get("area_id") or "").strip()
     img_updates, img_writes, img_err = await _collect_image_uploads(m, form, data)
     if img_err:
         err = img_err
@@ -1315,6 +1348,12 @@ async def module_template(request: Request, slug: str):
                "visit-plan": {"rep_id": "PSR0001", "area_id": "B0001", "d_man_id": "", "seq_no": 1},
                "outlet-visit-plan": {"area_id": "B0001", "client_id": "1000001", "frequency": "WEEKLY",
                                      "w1": "1", "sat": "1"},
+               "promo-approved-rate": {"circular_number": "CIR-001",
+                                       "from_date": f"{datetime.today().year:04d}-{datetime.today().month:02d}-01",
+                                       "to_date": f"{datetime.today().year:04d}-{datetime.today().month:02d}-{calendar.monthrange(datetime.today().year, datetime.today().month)[1]:02d}",
+                                       "cl_category_id": "ALL", "area_id": "B0001", "client_id": "ALL",
+                                       "brand_id": "BG001", "item_id": "ALL", "weight": 100,
+                                       "bonus_type": "Fixed", "fixed_percent_rate": 10},
                "category-type": {"type_name": "STORE_TYPE", "cat_type_id": "EXAMPLE",
                                  "cat_type_name": "Example"}}
     ws.append([example.get(slug, {}).get(c, "") for c in m["excel_cols"]])

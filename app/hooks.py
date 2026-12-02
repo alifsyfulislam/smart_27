@@ -1437,10 +1437,10 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
     data["circular_number"] = circ
 
     # on edit the row values arrive as datetime.date objects, on create as strings
-    from_date = str(data.get("from_date") or "").strip()
+    from_date = str(data.get("from_date") or "").strip().split()[0] if str(data.get("from_date") or "").strip() else ""
     if not from_date:
         return "From Date is required."
-    to_date = str(data.get("to_date") or "").strip()
+    to_date = str(data.get("to_date") or "").strip().split()[0] if str(data.get("to_date") or "").strip() else ""
     if not to_date:
         return "To Date is required."
     data["from_date"], data["to_date"] = from_date, to_date
@@ -1456,8 +1456,32 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
     else:
         data["cl_category_id"], data["cl_category_name"] = "ALL", "ALL"
 
+    area_id = (data.pop("area_id", None) or "").strip()
+    client_id = (data.get("client_id") or "").strip()
+    if client_id and client_id != "ALL":
+        client = q("SELECT name, area_id, depot_id, depot_name FROM sm_client WHERE cid=%s AND client_id=%s", (cid, client_id), one=True)
+        if not client:
+            return f"Outlet '{client_id}' was not found."
+        data["client_id"], data["client_name"] = client_id, client["name"]
+        if not area_id and client.get("area_id") and client["area_id"] != "-":
+            area_id = client["area_id"].strip()
+    else:
+        data["client_id"], data["client_name"] = "ALL", "ALL"
+
     depot_id = (data.get("depot_id") or "").strip()
-    if depot_id and depot_id != "ALL":
+    if area_id and area_id != "ALL":
+        beat = q("SELECT level_id, level_name, depot_id, depot_name FROM sm_level WHERE cid=%s AND level_id=%s AND status='ACTIVE'",
+                 (cid, area_id), one=True)
+        if not beat:
+            return f"Selected Beat '{area_id}' was not found or is inactive."
+        b_depot = (beat.get("depot_id") or "").strip()
+        if b_depot and b_depot != "-":
+            depot_id = b_depot
+            data["depot_id"] = b_depot
+            data["depot_name"] = (beat.get("depot_name") or "").strip() or b_depot
+        else:
+            return f"No distributor assigned to Beat '{beat.get('level_name', area_id)}' ({area_id})."
+    elif depot_id and depot_id != "ALL":
         depot = q("SELECT name FROM sm_depot WHERE cid=%s AND depot_id=%s AND status='ACTIVE'",
                   (cid, depot_id), one=True)
         if not depot:
@@ -1465,15 +1489,6 @@ def promo_approved_rate_prepare(cid, data, existing=None, user=None):
         data["depot_id"], data["depot_name"] = depot_id, depot["name"]
     else:
         data["depot_id"], data["depot_name"] = "ALL", "ALL"
-
-    client_id = (data.get("client_id") or "").strip()
-    if client_id and client_id != "ALL":
-        client = q("SELECT name FROM sm_client WHERE cid=%s AND client_id=%s", (cid, client_id), one=True)
-        if not client:
-            return f"Outlet '{client_id}' was not found."
-        data["client_id"], data["client_name"] = client_id, client["name"]
-    else:
-        data["client_id"], data["client_name"] = "ALL", "ALL"
 
     brand_id = (data.get("brand_id") or "").strip()
     if not brand_id:

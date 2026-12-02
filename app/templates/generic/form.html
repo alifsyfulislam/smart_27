@@ -258,22 +258,53 @@
               {% endif %}
             </div>
             {% elif slug in ['outlet-visit-plan','promo-approved-rate'] and s.name == 'client_id' %}
+            {% if slug == 'promo-approved-rate' and a != 'View' %}
+            <div class="field" id="field-wrap-beat_route_filter">
+              <label>Filter Beat by Route (Optional)</label>
+              <select id="f-beat-route-filter" data-searchable data-search-placeholder="Type to search Route…"
+                      {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}>
+                <option value="">-- All Routes --</option>
+                {% for r in (route_opts or []) %}
+                <option value="{{ r['level_id'] }}">{{ r['level_id'] }} | {{ r['level_name'] }}</option>
+                {% endfor %}
+              </select>
+              <div class="hint">Filter beats by parent Route.</div>
+            </div>
+            <div class="field" id="field-wrap-area_id">
+              <label>Beat (Optional)</label>
+              <select name="area_id" id="f-area_id"
+                      data-searchable data-search-placeholder="Type to search Beat (ID / Name / Route)…"
+                      {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}>
+                <option value="">-- ALL Beats --</option>
+                {% for b in (beat_opts or []) %}
+                <option value="{{ b['level_id'] }}"
+                        data-route="{{ b['parent_level_id'] }}">
+                  {{ b['level_id'] }} | {{ b['level_name'] }}{% if b.get('parent_level_name') %} (Route: {{ b['parent_level_id'] }} - {{ b['parent_level_name'] }}){% endif %}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="hint">Selecting a Beat filters Outlets below and auto-assigns its Distributor.</div>
+            </div>
+            {% endif %}
             <div class="field" id="field-wrap-client_id">
               <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
               {% if a == 'View' %}
-                <div>{{ data.get('client_id') }} — {{ client_map.get(data.get('client_id')) or '' }}</div>
+                <div>{{ data.get('client_id') }}{% if client_map.get(data.get('client_id')) and client_map.get(data.get('client_id')) != 'ALL' %} — {{ client_map.get(data.get('client_id')) }}{% endif %}</div>
               {% else %}
-                <select name="client_id" id="f-client_id" required
+                <select name="client_id" id="f-client_id" {% if s.required %}required{% endif %}
+                        {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
                         data-searchable data-search-placeholder="Type to search Outlet (ID / Name)…">
-                  <option value="">-- Select Outlet --</option>
+                  <option value="">{{ '-- ALL Outlets --' if slug == 'promo-approved-rate' else '-- Select Outlet --' }}</option>
                   {% for c in (outlet_opts or []) %}
                   <option value="{{ c['client_id'] }}"
                           data-area="{{ c.get('area_id') or '' }}"
+                          data-category="{{ c.get('category_id') or '' }}"
                           {{ 'selected' if (data.get('client_id')|string)|upper == (c['client_id']|string)|upper }}>
                     {{ c['client_id'] }} | {{ c['name'] }}{% if c.get('area_name') and c.get('area_name') != '-' %} (Beat: {{ c['area_name'] }}){% endif %}
                   </option>
                   {% endfor %}
                 </select>
+                {% if a == 'Edit' and s.readonly_on_edit %}<input type="hidden" name="client_id" value="{{ data.get('client_id') or '' }}">{% endif %}
                 <div id="outlet-count-badge" class="hint" style="margin-top: 4px; font-weight: 600; color: #1e40af;"></div>
                 {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
             {% endif %}
@@ -287,7 +318,8 @@
                 <div>{{ data.get(s.name) }}{% if data.get(vname_col) and data.get(vname_col) != 'ALL' %} — {{ data.get(vname_col) }}{% endif %}</div>
               {% else %}
                 <select name="{{ s.name }}" id="f-{{ s.name }}" {{ 'required' if s.required and a == 'Create' }}
-                        {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}>
+                        {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
+                        data-searchable data-search-placeholder="Type to search {{ s.label }}…">
                   <option value="">{{ cph }}</option>
                   {% for o in (field_opts.get(s.name) or s.options or []) %}
                   <option value="{{ o[0] }}" {{ 'selected' if (data.get(s.name)|string)|upper == (o[0]|string)|upper }}>{{ o[1] }}</option>
@@ -329,6 +361,26 @@
               {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
             </div>
             {% endif %}
+          {% elif slug == 'promo-approved-rate' and s.name == 'weight' %}
+          <div class="field" id="field-wrap-weight">
+            <label>{{ s.label }}{% if s.required %} <span class="req">*</span>{% endif %}</label>
+            {% if a == 'View' %}
+              <div>{{ data.get('weight') }}</div>
+            {% else %}
+              {% set cur_w = (data.get('weight')|string) %}
+              <select name="weight" id="f-weight" {{ 'required' if s.required and a == 'Create' }}
+                      {{ 'disabled' if a == 'Edit' and s.readonly_on_edit }}
+                      data-searchable data-search-placeholder="Type to search Weight…">
+                <option value="">-- Select Weight --</option>
+                {% for bw in (brand_weight_opts or []) %}
+                <option value="{{ bw[1] }}" data-brand="{{ bw[0] }}"
+                        {{ 'selected' if cur_w and (cur_w|float == bw[1]|float) }}>{{ bw[1] }}</option>
+                {% endfor %}
+              </select>
+              {% if a == 'Edit' and s.readonly_on_edit %}<input type="hidden" name="weight" value="{{ data.get('weight') }}">{% endif %}
+              {% if s.help %}<div class="hint">{{ s.help }}</div>{% endif %}
+            {% endif %}
+          </div>
           {% elif s.type == 'textarea' %}
           <div class="field full">
             <label>{{ s.label }}</label>
@@ -1021,7 +1073,7 @@
       updateDepthBadge();
     })();
     {% endif %}
-    {% if slug in ('outlet', 'outlet-visit-plan', 'visit-plan') %}
+    {% if slug in ('outlet', 'outlet-visit-plan', 'visit-plan', 'promo-approved-rate') %}
     // Filter Beat options by Route
     (function () {
       var routeSelect = document.getElementById("f-beat-route-filter");
@@ -1071,35 +1123,40 @@
       }
     })();
     {% endif %}
-    {% if slug == 'outlet-visit-plan' %}
-    // outlet-visit-plan: dynamic cascading Beat -> Outlet
+    {% if slug in ('outlet-visit-plan', 'promo-approved-rate') %}
+    // outlet-visit-plan / promo-approved-rate: dynamic cascading Beat (+ Outlet Category) -> Outlet
     (function () {
       var beatSelect = document.getElementById("f-area_id");
+      var catSelect = document.getElementById("f-cl_category_id");
       var outletSelect = document.getElementById("f-client_id");
       var countBadge = document.getElementById("outlet-count-badge");
       if (!beatSelect || !outletSelect) return;
 
       var masterOutletOpts = Array.from(outletSelect.options);
 
-      function filterOutlets(beatId) {
+      function filterOutlets() {
+        var beatId = beatSelect ? beatSelect.value : "";
+        var catId = catSelect ? (catSelect.value || "").trim().toUpperCase() : "";
         var currentVal = outletSelect.value;
         outletSelect.innerHTML = "";
         var placeholder = document.createElement("option");
         placeholder.value = "";
-        placeholder.textContent = beatId ? "-- Select Outlet in Beat --" : "-- Select Outlet --";
+        placeholder.textContent = beatId ? "-- Select Outlet in Beat --" : (catSelect ? "-- ALL Outlets --" : "-- Select Outlet --");
         outletSelect.appendChild(placeholder);
 
         var count = 0;
         masterOutletOpts.forEach(function (o) {
           if (!o.value) return;
-          if (!beatId || o.dataset.area === beatId) {
+          var matchBeat = !beatId || o.dataset.area === beatId;
+          var matchCat = !catId || (o.dataset.category || "").toUpperCase() === catId;
+          if (matchBeat && matchCat) {
             outletSelect.appendChild(o.cloneNode(true));
             count++;
           }
         });
 
         if (countBadge) {
-          countBadge.textContent = beatId ? (count + " outlet(s) available in this beat") : "";
+          countBadge.textContent = (beatId || catId) ? (count + " outlet(s) available") : "";
         }
 
         if (currentVal && outletSelect.querySelector('option[value="' + currentVal + '"]')) {
@@ -1110,14 +1167,15 @@
         outletSelect.dispatchEvent(new Event("ssms-refresh"));
       }
 
-      beatSelect.addEventListener("change", function () {
-        filterOutlets(beatSelect.value);
-      });
+      beatSelect.addEventListener("change", filterOutlets);
+      if (catSelect) {
+        catSelect.addEventListener("change", filterOutlets);
+      }
 
       var initialOutlet = "{{ data.get('client_id') or '' }}";
       var initialBeat = "{{ data.get('area_id') or '' }}";
       if (initialBeat) {
-        filterOutlets(initialBeat);
+        filterOutlets();
         if (initialOutlet) {
           outletSelect.value = initialOutlet;
           outletSelect.dispatchEvent(new Event("ssms-refresh"));
@@ -1127,11 +1185,56 @@
         if (matchOutlet && matchOutlet.dataset.area) {
           beatSelect.value = matchOutlet.dataset.area;
           beatSelect.dispatchEvent(new Event("ssms-refresh"));
-          filterOutlets(matchOutlet.dataset.area);
+          filterOutlets();
           outletSelect.value = initialOutlet;
           outletSelect.dispatchEvent(new Event("ssms-refresh"));
         }
+      } else if (catSelect && catSelect.value) {
+        filterOutlets();
       }
+    })();
+    {% endif %}
+    {% if slug == 'promo-approved-rate' %}
+    // promo-approved-rate: dynamic cascading Brand -> Weight (from sm_item)
+    (function () {
+      var brandSelect = document.getElementById("f-brand_id");
+      var weightSelect = document.getElementById("f-weight");
+      if (!brandSelect || !weightSelect) return;
+
+      var masterWeightOpts = Array.from(weightSelect.options);
+
+      function filterWeights(brandId) {
+        var currentVal = weightSelect.value;
+        weightSelect.innerHTML = "";
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = brandId ? "-- Select Weight --" : "-- Select Brand first --";
+        weightSelect.appendChild(placeholder);
+
+        var seen = {};
+        masterWeightOpts.forEach(function (o) {
+          if (!o.value) return;
+          if (!brandId || o.dataset.brand === brandId) {
+            if (!seen[o.value]) {
+              seen[o.value] = true;
+              weightSelect.appendChild(o.cloneNode(true));
+            }
+          }
+        });
+
+        if (currentVal && weightSelect.querySelector('option[value="' + currentVal + '"]')) {
+          weightSelect.value = currentVal;
+        } else {
+          weightSelect.value = "";
+        }
+        weightSelect.dispatchEvent(new Event("ssms-refresh"));
+      }
+
+      brandSelect.addEventListener("change", function () {
+        filterWeights(brandSelect.value);
+      });
+
+      filterWeights(brandSelect.value);
     })();
     {% endif %}
   </script>
