@@ -33,21 +33,19 @@
         <span><i class="fa-solid fa-circle-info"></i> Basic Promotion Information</span>
       </div>
       <div class="form-grid">
+        {% if mode == 'View' %}
         <div class="field">
           <label>Program Number</label>
-          {% if mode == 'View' %}
             <div class="mono"><strong>{{ head['program_number'] }}</strong></div>
-          {% else %}
-            <input type="text" value="{{ head['program_number'] }}" readonly tabindex="-1">
             <div class="hint">Auto-generated (PR-YYMMDDHHMMSSff) on save.</div>
-          {% endif %}
         </div>
+        {% endif %}
         <div class="field">
-          <label>Circular Number</label>
+          <label>Circular Number <span class="req">*</span></label>
           {% if mode == 'View' %}
             <div>{{ head.get('circular_number') or '—' }}</div>
           {% else %}
-            <input type="text" name="circular_number" value="{{ head.get('circular_number') or '' }}" placeholder="e.g. CIR-2026-01">
+            <input type="text" name="circular_number" value="{{ head.get('circular_number') or '' }}" placeholder="e.g. Buy 10pcs get 10% off!" required>
           {% endif %}
         </div>
         <div class="field">
@@ -93,7 +91,7 @@
             <span class="badge active" id="badge-depots">ALL</span>
             <span class="spacer"></span>
             {% if mode != 'View' %}
-            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('depot')"><i class="fa-solid fa-plus"></i> Add Depot</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('depot')"><i class="fa-solid fa-plus"></i> Add</button>
             {% endif %}
           </div>
           <div class="scope-panel-body" id="body-depots"></div>
@@ -107,7 +105,7 @@
             <span class="badge active" id="badge-categories">ALL</span>
             <span class="spacer"></span>
             {% if mode != 'View' %}
-            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('category')"><i class="fa-solid fa-plus"></i> Add Category</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('category')"><i class="fa-solid fa-plus"></i> Add</button>
             {% endif %}
           </div>
           <div class="scope-panel-body" id="body-categories"></div>
@@ -121,7 +119,7 @@
             <span class="badge active" id="badge-clients">ALL</span>
             <span class="spacer"></span>
             {% if mode != 'View' %}
-            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('client')"><i class="fa-solid fa-plus"></i> Add Client</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('client')"><i class="fa-solid fa-plus"></i> Add</button>
             {% endif %}
           </div>
           <div class="scope-panel-body" id="body-clients"></div>
@@ -135,7 +133,7 @@
             <span class="badge active" id="badge-brands">ALL</span>
             <span class="spacer"></span>
             {% if mode != 'View' %}
-            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('brand')"><i class="fa-solid fa-plus"></i> Add Brand</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('brand')"><i class="fa-solid fa-plus"></i> Add</button>
             {% endif %}
           </div>
           <div class="scope-panel-body" id="body-brands"></div>
@@ -149,7 +147,7 @@
             <span class="badge active" id="badge-items">ALL</span>
             <span class="spacer"></span>
             {% if mode != 'View' %}
-            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('item')"><i class="fa-solid fa-plus"></i> Add Item</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('item')"><i class="fa-solid fa-plus"></i> Add</button>
             {% endif %}
           </div>
           <div class="scope-panel-body" id="body-items"></div>
@@ -160,7 +158,7 @@
       <div class="promo-sec-title">
         <span><i class="fa-solid fa-percent"></i> Promotion Slabs &amp; Bonus Items</span>
         {% if mode != 'View' %}
-        <button type="button" class="btn btn-sm btn-green" onclick="addSlab()"><i class="fa-solid fa-plus"></i> Add Slab</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="addSlab()"><i class="fa-solid fa-plus"></i> Add</button>
         {% endif %}
       </div>
       <div id="slabs-container"></div>
@@ -288,6 +286,7 @@
         '<div class="form-grid">' +
           '<div class="field"><label>Trigger Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'trigger_type\',this.value)">' + optHtml(TRIGGERS, sl.trigger_type || 'quantity') + '</select></div>' +
           '<div class="field"><label>SKU Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'sku_type\',this.value)">' + optHtml(SKUS, sl.sku_type || 'item') + '</select></div>' +
+          '<div class="field"><label>Category Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'cl_category_type\',this.value)">' + optHtml(CL_CAT_TYPES, sl.cl_category_type || 'ALL') + '</select></div>' +
           '<div class="field"><label>Min Value</label><input type="number" min="0" step="1"' + dis + ' value="' + esc(sl.min_value != null ? sl.min_value : 0) + '" onchange="updSlab(' + idx + ',\'min_value\',this.value)"></div>' +
           '<div class="field"><label>Promo Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'promo_type\',this.value)">' + optHtml(PROMO_TYPES, sl.promo_type || 'percentage') + '</select></div>' +
           '<div class="field"><label>Promo Amount</label><input type="number" min="0" step="any"' + dis + ' value="' + esc(sl.promo_amount != null ? sl.promo_amount : 0) + '" onchange="updSlab(' + idx + ',\'promo_amount\',this.value)"></div>' +
@@ -302,6 +301,7 @@
     state.slabs.push({
       trigger_type: "quantity",
       sku_type: "item",
+      cl_category_type: state.categories.length ? "SELECTED" : "ALL",
       min_value: 0,
       promo_type: "percentage",
       promo_amount: 0,

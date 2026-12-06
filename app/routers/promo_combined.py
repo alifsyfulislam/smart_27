@@ -25,7 +25,7 @@ VALID_STATUSES = tuple(v for v, _ in STATUS_OPTIONS)
 VALID_TRIGGERS = ("quantity", "value")
 VALID_SKUS = ("brand", "item")
 VALID_CL_CAT_TYPES = ("ALL", "SELECTED")
-VALID_PROMO_TYPES = ("percentage", "fixed", "flat_rate", "bonus", "c_bonus", "c_fixed")
+VALID_PROMO_TYPES = ("c_percentage", "c_fixed", "c_bonus")
 
 
 def _gate(request: Request, action: str):
