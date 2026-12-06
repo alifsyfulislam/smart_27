@@ -22,7 +22,7 @@ secondary-sales master data with login-based access control and full auditabilit
 - Recent 8 audit entries; quick actions (new level/item/batch/distributor, template downloads).
 
 ### 2.3 Sidebar navigation
-Groups: **Top** (Dashboard) · **Item Info** (Brand, Item, Item Batch, Rack) · **Fieldforce Info** (National Structure, Field Structure, Employee Master, Supervisor Area, PSR Visit Plan, Outlet Visit Plan) · **Distributor Info** (Distributor, Distributor Store, Item Stock, Rack Stock) · **Outlet Info** (Outlet) · **Settings** (Category Type) · **Administration** (Users, Roles, Permissions) · **Records** (Audit Log). PSR Area is consolidated into PSR Visit Plan.
+Groups: **Top** (Dashboard) · **Item Info** (Brand, Item, Item Batch, Rack) · **Fieldforce Info** (National Structure, Field Structure, Employee Master, Supervisor Area, PSR Visit Plan, Outlet Visit Plan) · **Distributor Info** (Distributor, Distributor Store, Item Stock, Rack Stock) · **Outlet Info** (Outlet) · **Campaign Info** (Approved Rate, Trade Promotion) · **Settings** (Category Type) · **Administration** (Users, Roles, Permissions) · **Records** (Audit Log). PSR Area is consolidated into PSR Visit Plan.
 Accordion behavior — opening a group collapses the others (persisted in localStorage); a toggle
 collapses the sidebar to icon rail on desktop, drawer + overlay on mobile; smooth CSS transitions;
 Font Awesome icons; Facebook-style colors (#1877f2 primary, #f0f2f5 background, #050505/#65676b text).

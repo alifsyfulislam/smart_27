@@ -20,6 +20,7 @@
 --   * depot rack stock   : sm_depot_rack_stock_balance (Distributor Info, T-045)
 --   * promo approved rate: sm_promo_approved_rate (Campaign Info, T-054)
 --   * removed sm_rep_area: PSR Area module & table removed (2026-11-30)
+--   * trade promotion combined campaign: sm_promo_combined_{head,depot,client_category,client,brand,item,slab,bonus_item} (2026-12-06)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS `smart_27`.`sm_item_hierarchy` (
@@ -755,3 +756,149 @@ CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_approved_rate` (
   KEY `cid_clientid_itemid` (`cid`,`client_id`,`item_id`),
   KEY `promo_apply` (`cid`,`from_date`,`to_date`,`cl_category_id`,`depot_id`,`client_id`,`item_id`,`brand_id`,`weight`,`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb3;
+
+-- ------------------------------------------------------------------
+-- Trade Promotion — Campaign Info (sm_promo_combined_*)
+-- ------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_head` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `from_date` date NOT NULL,
+  `to_date` date NOT NULL,
+  `program_number` varchar(50) NOT NULL DEFAULT '',
+  `circular_number` varchar(200) DEFAULT '',
+  `program_title` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_program_number` (`cid`, `program_number`),
+  KEY `cid_dates_status` (`cid`, `from_date`, `to_date`, `status`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_depot` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `depot_id` varchar(50) NOT NULL DEFAULT '',
+  `depot_name` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_ref_depot` (`cid`, `refrowid`, `depot_id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_client_category` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `cl_category_id` varchar(50) NOT NULL DEFAULT '',
+  `cl_category_name` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_ref_clcat` (`cid`, `refrowid`, `cl_category_id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_client` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `client_id` varchar(100) NOT NULL DEFAULT '',
+  `client_name` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_ref_client` (`cid`, `refrowid`, `client_id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_brand` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `brand_id` varchar(50) NOT NULL DEFAULT '',
+  `brand_name` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_ref_brand` (`cid`, `refrowid`, `brand_id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_item` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `item_id` varchar(50) NOT NULL DEFAULT '',
+  `item_name` varchar(200) DEFAULT '',
+  `brand_id` varchar(50) DEFAULT '',
+  `brand_name` varchar(200) DEFAULT '',
+  `flavor_id` varchar(50) DEFAULT '',
+  `flavor_name` varchar(200) DEFAULT '',
+  `actual_tp` double DEFAULT '0',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_ref_item` (`cid`, `refrowid`, `item_id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_slab` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `trigger_type` varchar(20) NOT NULL DEFAULT 'quantity',
+  `sku_type` varchar(20) NOT NULL DEFAULT 'item',
+  `cl_category_type` varchar(20) NOT NULL DEFAULT 'ALL',
+  `min_value` int NOT NULL DEFAULT '0',
+  `promo_type` varchar(30) NOT NULL DEFAULT 'percentage',
+  `promo_amount` double NOT NULL DEFAULT '0',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `cid_ref` (`cid`, `refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `smart_27`.`sm_promo_combined_bonus_item` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cid` varchar(20) NOT NULL DEFAULT 'SMART',
+  `refrowid` varchar(50) NOT NULL DEFAULT '',
+  `slab_refrowid` varchar(50) NOT NULL DEFAULT '',
+  `item_id` varchar(50) NOT NULL DEFAULT '',
+  `item_name` varchar(200) DEFAULT '',
+  `brand_id` varchar(50) DEFAULT '',
+  `brand_name` varchar(200) DEFAULT '',
+  `flavor_id` varchar(50) DEFAULT '',
+  `flavor_name` varchar(200) DEFAULT '',
+  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `created_on` datetime DEFAULT NULL,
+  `created_by` varchar(50) DEFAULT NULL,
+  `updated_on` datetime DEFAULT NULL,
+  `updated_by` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cid_slab_item` (`cid`, `slab_refrowid`, `item_id`),
+  KEY `cid_ref_slab` (`cid`, `refrowid`, `slab_refrowid`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;

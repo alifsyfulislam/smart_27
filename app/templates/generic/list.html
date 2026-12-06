@@ -68,6 +68,14 @@
         {% for ps in (10, 25, 50, 100) %}<option value="{{ ps }}" {{ 'selected' if page_size == ps }}>show {{ ps }}</option>{% endfor %}
       </select>
       {% endif %} -->
+      {% if slug == 'promo-approved-rate' %}
+      <label style="font-size:12px;color:var(--fb-muted);display:inline-flex;align-items:center;gap:4px">
+        From <input type="date" name="from_date" value="{{ filt_vals.get('_from_date', '') }}" style="padding:4px 8px;border:1px solid var(--fb-divider);border-radius:5px;font-size:12px;height:30px">
+      </label>
+      <label style="font-size:12px;color:var(--fb-muted);display:inline-flex;align-items:center;gap:4px">
+        To <input type="date" name="to_date" value="{{ filt_vals.get('_to_date', '') }}" style="padding:4px 8px;border:1px solid var(--fb-divider);border-radius:5px;font-size:12px;height:30px">
+      </label>
+      {% endif %}
       <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Filter</button>
       {% if has_filters %}<a class="btn" href="/{{ slug }}"><i class="fa-solid fa-rotate-left"></i> Reset</a>{% endif %}
       {% if perms.get('view') %}

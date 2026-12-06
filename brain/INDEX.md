@@ -1,4 +1,4 @@
-# INDEX — synced at commit 32ea9b2 · 2026-12-02
+# INDEX — synced at commit 64b0b2e · 2026-12-06
 
 The retrieval layer. Read this + `brain/STATUS.md` first; load everything else **only** as
 directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-independent) — verified by
@@ -15,7 +15,7 @@ directed below. Re-index procedure: §4a. Anchor syntax `file :: symbol` (line-i
 | Default distributor stores | `{depot_id}140` Commercial / `{depot_id}170` Damage | `app/hooks.py :: depot_after_create` |
 | `is_leaf` invariant | `1` iff no ACTIVE child | `app/hooks.py :: _recompute_is_leaf` |
 | Item status cascade | non-active item status pushed to its batch rows | `app/hooks.py :: item_soft_delete` |
-| Permission catalogue | 81 seeded | `scripts/setup_database.py :: SEED_PERMISSIONS` |
+| Permission catalogue | 85 seeded | `scripts/setup_database.py :: SEED_PERMISSIONS` |
 | Category-type values | 43 seeded (incl. OUTLET_CATEGORY/OUTLET_SUB_CATEGORY, EMP_DESIGNATION, EMP_USER_TYPE, WEEK_DAYS, FREQUENCY_TYPE) | `scripts/setup_database.py :: SEED_CATEGORY_TYPES` |
 | Module registry | 17 master modules | `app/modules.py :: MODULES` |
 | Hook registry | one entry per module | `app/hooks.py :: HOOKS` |

@@ -1,5 +1,5 @@
 # SSMS Boot Card — Resume.md
-<!-- Synced with repo state at commit 32ea9b2 · Date: 2026-12-02 -->
+<!-- Synced with repo state at commit 64b0b2e · Date: 2026-12-06 -->
 
 > **Lean SSOT Boot Card:** Keep this file compact (< 4 KB). Detailed facts, decisions, and verification logs live **only** in their canonical homes (`brain/INDEX.md`, `brain/DECISIONS.md`, `brain/VERIFICATION_LOG.md`) to avoid token bloat.
 
@@ -37,6 +37,7 @@
 | `outlet` | Outlet / *Outlet Info* | `sm_client` | `outlet_prepare` |
 | `outlet-visit-plan` | Outlet Visit Plan / *Fieldforce Info* | `sm_client_visit_plan` | `outlet_visit_plan_prepare` |
 | `promo-approved-rate` | Approved Rate / *Campaign Info* | `sm_promo_approved_rate` | `promo_approved_rate_prepare` |
+| `promo-combined` | Trade Promotion / *Campaign Info* | `sm_promo_combined_*` (8 tables) | `app/routers/promo_combined.py` |
 | `category-type` | Module Category / *Settings* | `sm_category_type` | `category_type_prepare` |
 | `acl` / `audit-log` | Users, Roles, Perms / Audit Log | `sm_acl_*` / `sm_audit_log` | `app/routers/acl_admin.py` / `app/audit.py` |
 
@@ -45,4 +46,4 @@
 - **Scoped reads:** Use `file :: symbol` anchors in `brain/INDEX.md` §2 to jump directly to target functions/dicts. Never read whole engine files or `bll_db.sql`.
 - **History on demand:** Read `brain/DECISIONS.md` (`D-001..D-048`) or `brain/VERIFICATION_LOG.md` (`V-001..V-055`) only when investigating past design choices.
 - **Doc sync:** Update `docs/BRD.md` / `PRD.md` / `SRS.md` only on module additions or core business-rule changes; skip for minor UI/filter tweaks.
-- **Checkpoint:** 17 master modules · 81 permissions · 43 category types · `scripts/check_context.py` clean. User runs git commands manually.
+- **Checkpoint:** 17 master modules · 85 permissions · 43 category types · `scripts/check_context.py` clean. User runs git commands manually.

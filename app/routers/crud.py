@@ -425,6 +425,23 @@ def _filter_sql(m, request, qk=""):
             col = name if name in table_cols(m) else "status"
             where.append(f"t.{col} IN ({ph})")
             params.extend(vals)
+    if m["table"] == "sm_promo_approved_rate":
+        if "from_date" not in request.query_params and "to_date" not in request.query_params:
+            today = datetime.today()
+            last_day = calendar.monthrange(today.year, today.month)[1]
+            f_from = f"{today.year:04d}-{today.month:02d}-01"
+            f_to = f"{today.year:04d}-{today.month:02d}-{last_day:02d}"
+        else:
+            f_from = (request.query_params.get("from_date") or "").strip()
+            f_to = (request.query_params.get("to_date") or "").strip()
+        filt_vals["_from_date"] = f_from
+        filt_vals["_to_date"] = f_to
+        if f_from:
+            where.append("t.to_date >= %s")
+            params.append(f_from)
+        if f_to:
+            where.append("t.from_date <= %s")
+            params.append(f_to)
     return " AND ".join(where), params, filt_vals
 
 

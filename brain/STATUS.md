@@ -24,12 +24,13 @@
 - Beat & Distributor List Filters verified (V-032 / T-051): "All Beat" (`area_id`) and "All Distributor" (`depot_id`) dropdown filters on `/outlet` and `/outlet-visit-plan` list pages.
 - Campaign Info Approved Rate & SSOT alignment verified (V-055 / T-057): Registered 18th master module `promo-approved-rate` (`sm_promo_approved_rate`, title "Approved Rate") under Campaign Info with `promo_approved_rate.{view,create,edit,delete,import}` (seeded permissions 81 → 86).
 - Removed `sm_rep_area` (`rep-area` module, routes, hooks, and 5 `rep_area.*` permissions; seeded permissions 86 → 81, master modules 18 → 17). Route-to-beat cascading lives directly in `sm_visit_plan` (`D-049`).
+- Added **Trade Promotion** (`promo-combined`, `sm_promo_combined_*` 8 tables, `app/routers/promo_combined.py`, 4 `promo_combined.*` permissions; seeded permissions 81 → 85) under **Campaign Info** (below Approved Rate) with unified Create/Edit/View form, modal multi-select pickers, dynamic slabs + per-slab bonus items, date-range listing, and `STATUS_OPTIONS` (`ACTIVE`/`INACTIVE`/`PENDING`/`REJECTED`) status management (`D-051`, `V-057`).
 
 ## Verified counts (re-run the checker, don't trust this list on drift)
 | What | Count | Canonical source |
 |---|---|---|
 | Master modules | 17 | `app/modules.py MODULES` / `MODULE_ORDER` |
-| Seeded permissions | 81 | `scripts/setup_database.py SEED_PERMISSIONS` |
+| Seeded permissions | 85 | `scripts/setup_database.py SEED_PERMISSIONS` |
 | Category-type values | 43 | `scripts/setup_database.py SEED_CATEGORY_TYPES` |
 | Roles | 3 | SUPER_ADMIN, MANAGER, VIEWER |
 

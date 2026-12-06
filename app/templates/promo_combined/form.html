@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} Trade Promotion{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2>
+      <i class="fa-solid fa-tags"></i> {{ mode }} Trade Promotion
+      {% if head.get('program_number') and mode != 'Create' %}
+      <span class="badge active">{{ head['program_number'] }}</span>
+      {% endif %}
+    </h2>
+    <span class="spacer"></span>
+    {% if mode == 'View' and perms.get('edit') %}
+    <a class="btn btn-primary" href="/promo-combined/edit/{{ head['id'] }}"><i class="fa-solid fa-pen"></i> Edit</a>
+    {% endif %}
+    <a class="btn" href="/promo-combined"><i class="fa-solid fa-arrow-left"></i> Back to List</a>
+  </div>
+  <div class="card-body">
+
+    {% if error %}<div class="error-box"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>{% endif %}
+
+    <form method="post" id="promo-combined-form"
+          action="{% if mode == 'Create' %}/promo-combined/create{% elif mode == 'Edit' %}/promo-combined/edit/{{ head['id'] }}{% else %}#{% endif %}">
+      <input type="hidden" name="depots_json" id="inp-depots-json">
+      <input type="hidden" name="categories_json" id="inp-categories-json">
+      <input type="hidden" name="clients_json" id="inp-clients-json">
+      <input type="hidden" name="brands_json" id="inp-brands-json">
+      <input type="hidden" name="items_json" id="inp-items-json">
+      <input type="hidden" name="slabs_json" id="inp-slabs-json">
+
+      <!-- 1. Basic Promotion Information -->
+      <div class="promo-sec-title" style="margin-top:4px">
+        <span><i class="fa-solid fa-circle-info"></i> Basic Promotion Information</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Program Number</label>
+          {% if mode == 'View' %}
+            <div class="mono"><strong>{{ head['program_number'] }}</strong></div>
+          {% else %}
+            <input type="text" value="{{ head['program_number'] }}" readonly tabindex="-1">
+            <div class="hint">Auto-generated (PR-YYMMDDHHMMSSff) on save.</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label>Circular Number</label>
+          {% if mode == 'View' %}
+            <div>{{ head.get('circular_number') or '—' }}</div>
+          {% else %}
+            <input type="text" name="circular_number" value="{{ head.get('circular_number') or '' }}" placeholder="e.g. CIR-2026-01">
+          {% endif %}
+        </div>
+        <div class="field">
+          <label>From Date <span class="req">*</span></label>
+          {% if mode == 'View' %}
+            <div>{{ head['from_date'] }}</div>
+          {% else %}
+            <input type="date" name="from_date" id="f-from_date" value="{{ head['from_date'] }}" required>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label>To Date <span class="req">*</span></label>
+          {% if mode == 'View' %}
+            <div>{{ head['to_date'] }}</div>
+          {% else %}
+            <input type="date" name="to_date" id="f-to_date" value="{{ head['to_date'] }}" required>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label>Status <span class="req">*</span></label>
+          {% if mode == 'View' %}
+            <div><span class="badge {{ 'active' if head['status']=='ACTIVE' else 'inactive' }}">{{ head['status'] }}</span></div>
+          {% else %}
+            <select name="status" required>
+              {% for st in statuses %}
+              <option value="{{ st }}" {{ 'selected' if head['status'] == st }}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- 2. Scope & Eligibility -->
+      <div class="promo-sec-title">
+        <span><i class="fa-solid fa-sliders"></i> Scope &amp; Eligibility <small class="muted" style="font-weight:400">(Empty selection applies to ALL)</small></span>
+      </div>
+      <div class="promo-scope-grid">
+        <!-- Depot -->
+        <div class="scope-panel">
+          <div class="scope-panel-head">
+            <i class="fa-solid fa-warehouse" style="color:var(--fb-primary)"></i>
+            <strong>Depots</strong>
+            <span class="badge active" id="badge-depots">ALL</span>
+            <span class="spacer"></span>
+            {% if mode != 'View' %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('depot')"><i class="fa-solid fa-plus"></i> Add Depot</button>
+            {% endif %}
+          </div>
+          <div class="scope-panel-body" id="body-depots"></div>
+        </div>
+
+        <!-- Outlet / Client Category -->
+        <div class="scope-panel">
+          <div class="scope-panel-head">
+            <i class="fa-solid fa-layer-group" style="color:var(--fb-primary)"></i>
+            <strong>Outlet Categories</strong>
+            <span class="badge active" id="badge-categories">ALL</span>
+            <span class="spacer"></span>
+            {% if mode != 'View' %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('category')"><i class="fa-solid fa-plus"></i> Add Category</button>
+            {% endif %}
+          </div>
+          <div class="scope-panel-body" id="body-categories"></div>
+        </div>
+
+        <!-- Client -->
+        <div class="scope-panel">
+          <div class="scope-panel-head">
+            <i class="fa-solid fa-shop" style="color:var(--fb-primary)"></i>
+            <strong>Clients</strong>
+            <span class="badge active" id="badge-clients">ALL</span>
+            <span class="spacer"></span>
+            {% if mode != 'View' %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('client')"><i class="fa-solid fa-plus"></i> Add Client</button>
+            {% endif %}
+          </div>
+          <div class="scope-panel-body" id="body-clients"></div>
+        </div>
+
+        <!-- Brand -->
+        <div class="scope-panel">
+          <div class="scope-panel-head">
+            <i class="fa-solid fa-copyright" style="color:var(--fb-primary)"></i>
+            <strong>Brands</strong>
+            <span class="badge active" id="badge-brands">ALL</span>
+            <span class="spacer"></span>
+            {% if mode != 'View' %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('brand')"><i class="fa-solid fa-plus"></i> Add Brand</button>
+            {% endif %}
+          </div>
+          <div class="scope-panel-body" id="body-brands"></div>
+        </div>
+
+        <!-- Item (full width) -->
+        <div class="scope-panel full">
+          <div class="scope-panel-head">
+            <i class="fa-solid fa-box" style="color:var(--fb-primary)"></i>
+            <strong>Items</strong>
+            <span class="badge active" id="badge-items">ALL</span>
+            <span class="spacer"></span>
+            {% if mode != 'View' %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPicker('item')"><i class="fa-solid fa-plus"></i> Add Item</button>
+            {% endif %}
+          </div>
+          <div class="scope-panel-body" id="body-items"></div>
+        </div>
+      </div>
+
+      <!-- 3. Promotion Slabs & Bonus Items -->
+      <div class="promo-sec-title">
+        <span><i class="fa-solid fa-percent"></i> Promotion Slabs &amp; Bonus Items</span>
+        {% if mode != 'View' %}
+        <button type="button" class="btn btn-sm btn-green" onclick="addSlab()"><i class="fa-solid fa-plus"></i> Add Slab</button>
+        {% endif %}
+      </div>
+      <div id="slabs-container"></div>
+
+      {% if mode != 'View' %}
+      <div style="display:flex;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--fb-divider)">
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check"></i> Save Trade Promotion</button>
+        <a class="btn" href="/promo-combined">Cancel</a>
+      </div>
+      {% endif %}
+    </form>
+
+  </div>
+</div>
+
+<!-- Reusable Multi-Select Modal -->
+<div id="picker-modal" class="promo-modal-backdrop" style="display:none">
+  <div class="promo-modal">
+    <div class="promo-modal-head">
+      <h3 id="picker-title">Select Records</h3>
+      <button type="button" class="btn btn-sm" onclick="closePicker()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="promo-modal-search">
+      <input type="search" id="picker-search" placeholder="Type to search ID or Name…">
+      <button type="button" class="btn btn-sm" onclick="toggleSelectAll(true)">Select All</button>
+      <button type="button" class="btn btn-sm" onclick="toggleSelectAll(false)">Clear</button>
+    </div>
+    <div class="promo-modal-body">
+      <table class="list">
+        <thead id="picker-thead"></thead>
+        <tbody id="picker-tbody"></tbody>
+      </table>
+    </div>
+    <div class="promo-modal-foot">
+      <span id="picker-count" class="muted">0 selected</span>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" onclick="closePicker()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="confirmPicker()">Add Selected</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var MODE = {{ mode | tojson }};
+  var READONLY = (MODE === "View");
+  var state = {
+    depots: {{ children['depots'] | tojson }},
+    categories: {{ children['categories'] | tojson }},
+    clients: {{ children['clients'] | tojson }},
+    brands: {{ children['brands'] | tojson }},
+    items: {{ children['items'] | tojson }},
+    slabs: {{ children['slabs'] | tojson }}
+  };
+  var TRIGGERS = {{ triggers | tojson }};
+  var SKUS = {{ skus | tojson }};
+  var CL_CAT_TYPES = {{ cl_cat_types | tojson }};
+  var PROMO_TYPES = {{ promo_types | tojson }};
+  var STATUSES = {{ statuses | tojson }};
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderScopePanel(key, bodyId, badgeId, allLabel, headers, cols) {
+    var arr = state[key] || [];
+    var body = document.getElementById(bodyId);
+    var badge = document.getElementById(badgeId);
+    if (badge) {
+      badge.textContent = arr.length ? (arr.length + " selected") : "ALL";
+    }
+    if (!arr.length) {
+      body.innerHTML = '<div class="scope-all-note"><i class="fa-solid fa-circle-check" style="color:var(--fb-green)"></i> ' + esc(allLabel) + '</div>';
+      return;
+    }
+    var ths = headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + (READONLY ? "" : "<th style='width:42px'></th>");
+    var trs = arr.map(function (row, idx) {
+      var tds = cols.map(function (c) { return "<td>" + esc(row[c]) + "</td>"; }).join("");
+      var rm = READONLY ? "" : '<td class="acts"><button type="button" class="btn btn-sm btn-danger" title="Remove" onclick="removeItem(\'' + key + '\',' + idx + ')"><i class="fa-solid fa-xmark"></i></button></td>';
+      return "<tr>" + tds + rm + "</tr>";
+    }).join("");
+    body.innerHTML = '<table class="list"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+  }
+
+  window.removeItem = function (key, idx) {
+    state[key].splice(idx, 1);
+    renderAll();
+  };
+
+  function optHtml(opts, cur) {
+    return opts.map(function (o) {
+      return '<option value="' + esc(o) + '"' + (String(o) === String(cur) ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join("");
+  }
+
+  function renderSlabs() {
+    var box = document.getElementById("slabs-container");
+    if (!state.slabs.length) {
+      box.innerHTML = '<div class="scope-all-note" style="padding:10px 4px">No slabs configured yet.' + (READONLY ? '' : ' Click <b>Add Slab</b> above to add promotion tiers.') + '</div>';
+      return;
+    }
+    box.innerHTML = state.slabs.map(function (sl, idx) {
+      var bonus = sl.bonus_items || [];
+      var dis = READONLY ? " disabled" : "";
+      var bonusHtml = bonus.length ? ('<div class="table-wrap"><table class="list">' +
+        '<thead><tr><th>Bonus Item ID</th><th>Item Name</th><th>Brand</th><th>Flavor</th>' + (READONLY ? '' : '<th style="width:42px"></th>') + '</tr></thead>' +
+        '<tbody>' + bonus.map(function (b, bIdx) {
+          return '<tr><td class="mono">' + esc(b.item_id) + '</td><td>' + esc(b.item_name) + '</td><td>' + esc(b.brand_name) + '</td><td>' + esc(b.flavor_name) + '</td>' +
+            (READONLY ? '' : '<td class="acts"><button type="button" class="btn btn-sm btn-danger" title="Remove" onclick="removeBonus(' + idx + ',' + bIdx + ')"><i class="fa-solid fa-xmark"></i></button></td>') +
+            '</tr>';
+        }).join("") + '</tbody></table></div>')
+        : '<div class="muted" style="padding:4px 0">No bonus items attached to this slab.</div>';
+
+      return '<div class="slab-card">' +
+        '<div class="slab-card-head">' +
+          '<strong><i class="fa-solid fa-layer-group" style="color:var(--fb-primary);margin-right:6px"></i>Slab #' + (idx + 1) + '</strong>' +
+          (READONLY ? '' : '<div style="display:flex;gap:6px">' +
+            '<button type="button" class="btn btn-sm" onclick="openBonusPicker(' + idx + ')"><i class="fa-solid fa-gift"></i> Add Bonus Item</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="removeSlab(' + idx + ')"><i class="fa-solid fa-trash"></i> Remove</button>' +
+          '</div>') +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label>Trigger Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'trigger_type\',this.value)">' + optHtml(TRIGGERS, sl.trigger_type || 'quantity') + '</select></div>' +
+          '<div class="field"><label>SKU Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'sku_type\',this.value)">' + optHtml(SKUS, sl.sku_type || 'item') + '</select></div>' +
+          '<div class="field"><label>Min Value</label><input type="number" min="0" step="1"' + dis + ' value="' + esc(sl.min_value != null ? sl.min_value : 0) + '" onchange="updSlab(' + idx + ',\'min_value\',this.value)"></div>' +
+          '<div class="field"><label>Promo Type</label><select' + dis + ' onchange="updSlab(' + idx + ',\'promo_type\',this.value)">' + optHtml(PROMO_TYPES, sl.promo_type || 'percentage') + '</select></div>' +
+          '<div class="field"><label>Promo Amount</label><input type="number" min="0" step="any"' + dis + ' value="' + esc(sl.promo_amount != null ? sl.promo_amount : 0) + '" onchange="updSlab(' + idx + ',\'promo_amount\',this.value)"></div>' +
+          '<div class="field"><label>Slab Status</label><select' + dis + ' onchange="updSlab(' + idx + ',\'status\',this.value)">' + optHtml(STATUSES, sl.status || 'ACTIVE') + '</select></div>' +
+        '</div>' +
+        '<div class="slab-bonus-box">' + bonusHtml + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  window.addSlab = function () {
+    state.slabs.push({
+      trigger_type: "quantity",
+      sku_type: "item",
+      min_value: 0,
+      promo_type: "percentage",
+      promo_amount: 0,
+      status: "ACTIVE",
+      bonus_items: []
+    });
+    renderSlabs();
+  };
+  window.removeSlab = function (idx) { state.slabs.splice(idx, 1); renderSlabs(); };
+  window.updSlab = function (idx, field, val) { state.slabs[idx][field] = val; };
+  window.removeBonus = function (sIdx, bIdx) { state.slabs[sIdx].bonus_items.splice(bIdx, 1); renderSlabs(); };
+
+  function renderAll() {
+    renderScopePanel("depots", "body-depots", "badge-depots", "Applies to ALL active Depots.", ["ID", "Name"], ["depot_id", "depot_name"]);
+    renderScopePanel("categories", "body-categories", "badge-categories", "Applies to ALL Outlet Categories.", ["ID", "Name"], ["cl_category_id", "cl_category_name"]);
+    renderScopePanel("clients", "body-clients", "badge-clients", "Applies to ALL active Clients.", ["ID", "Name"], ["client_id", "client_name"]);
+    renderScopePanel("brands", "body-brands", "badge-brands", "Applies to ALL Brands.", ["ID", "Name"], ["brand_id", "brand_name"]);
+    renderScopePanel("items", "body-items", "badge-items", "Applies to ALL active Items.", ["Item ID", "Item Name", "Brand", "Flavor", "Actual TP"], ["item_id", "item_name", "brand_name", "flavor_name", "actual_tp"]);
+    renderSlabs();
+  }
+
+  // ---- Modal Picker ----
+  var pickerCfg = {
+    depot: { title: "Select Depots", api: "depot", key: "depot_id", target: "depots", cols: [["depot_id", "Depot ID"], ["depot_name", "Name"]] },
+    category: { title: "Select Outlet Categories", api: "category", key: "cl_category_id", target: "categories", cols: [["cl_category_id", "Category ID"], ["cl_category_name", "Category Name"]] },
+    client: { title: "Select Clients", api: "client", key: "client_id", target: "clients", cols: [["client_id", "Client ID"], ["client_name", "Name"], ["area_name", "Beat"]] },
+    brand: { title: "Select Brands", api: "brand", key: "brand_id", target: "brands", cols: [["brand_id", "Brand ID"], ["brand_name", "Brand Name"]] },
+    item: { title: "Select Items", api: "item", key: "item_id", target: "items", cols: [["item_id", "Item ID"], ["item_name", "Item Name"], ["brand_name", "Brand"], ["actual_tp", "TP"]] }
+  };
+  var activePicker = null;
+  var activeSlabIdx = null;
+  var loadedRows = [];
+  var checkedMap = {};
+
+  function existingKeys() {
+    var set = {};
+    if (activePicker === "bonus") {
+      (state.slabs[activeSlabIdx].bonus_items || []).forEach(function (r) { set[r.item_id] = true; });
+    } else {
+      var cfg = pickerCfg[activePicker];
+      (state[cfg.target] || []).forEach(function (r) { set[r[cfg.key]] = true; });
+    }
+    return set;
+  }
+
+  function updateCount() {
+    document.getElementById("picker-count").textContent = Object.keys(checkedMap).length + " selected";
+  }
+
+  function fetchOptions(search) {
+    var apiKind = activePicker === "bonus" ? "item" : pickerCfg[activePicker].api;
+    var cfg = activePicker === "bonus" ? pickerCfg.item : pickerCfg[activePicker];
+    var qs = [];
+    if (search) qs.push("q=" + encodeURIComponent(search));
+    if (activePicker === "category" || activePicker === "client") {
+      var dIds = (state.depots || []).map(function (d) { return d.depot_id; }).filter(Boolean);
+      if (dIds.length) qs.push("depot_ids=" + encodeURIComponent(dIds.join(",")));
+    }
+    if (activePicker === "client") {
+      var cIds = (state.categories || []).map(function (c) { return c.cl_category_id; }).filter(Boolean);
+      if (cIds.length) qs.push("category_ids=" + encodeURIComponent(cIds.join(",")));
+    }
+    if (activePicker === "item") {
+      var bIds = (state.brands || []).map(function (b) { return b.brand_id; }).filter(Boolean);
+      if (bIds.length) qs.push("brand_ids=" + encodeURIComponent(bIds.join(",")));
+    }
+    var url = "/promo-combined/api/options/" + apiKind + (qs.length ? "?" + qs.join("&") : "");
+    fetch(url).then(function (r) { return r.json(); }).then(function (res) {
+      loadedRows = res.items || [];
+      document.getElementById("picker-thead").innerHTML = "<tr><th style='width:36px'></th>" + cfg.cols.map(function (c) { return "<th>" + esc(c[1]) + "</th>"; }).join("") + "</tr>";
+      var ex = existingKeys();
+      var tbody = document.getElementById("picker-tbody");
+      if (!loadedRows.length) {
+        tbody.innerHTML = '<tr><td colspan="' + (cfg.cols.length + 1) + '" class="empty">No records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = loadedRows.map(function (r, idx) {
+        var k = r[cfg.key];
+        var already = !!ex[k];
+        var checked = already || !!checkedMap[k];
+        return "<tr>" +
+          '<td><input type="checkbox" data-k="' + esc(k) + '" data-idx="' + idx + '"' + (checked ? ' checked' : '') + (already ? ' disabled title="Already selected"' : '') + '></td>' +
+          cfg.cols.map(function (c) { return "<td>" + esc(r[c[0]]) + "</td>"; }).join("") +
+          "</tr>";
+      }).join("");
+      tbody.querySelectorAll("input[type=checkbox]:not(:disabled)").forEach(function (cb) {
+        cb.addEventListener("change", function () {
+          var row = loadedRows[parseInt(cb.dataset.idx, 10)];
+          if (cb.checked) checkedMap[cb.dataset.k] = row;
+          else delete checkedMap[cb.dataset.k];
+          updateCount();
+        });
+      });
+    });
+  }
+
+  window.openPicker = function (kind) {
+    activePicker = kind; activeSlabIdx = null; checkedMap = {};
+    document.getElementById("picker-title").textContent = pickerCfg[kind].title;
+    document.getElementById("picker-search").value = "";
+    updateCount();
+    document.getElementById("picker-modal").style.display = "flex";
+    fetchOptions("");
+  };
+
+  window.openBonusPicker = function (slabIdx) {
+    activePicker = "bonus"; activeSlabIdx = slabIdx; checkedMap = {};
+    document.getElementById("picker-title").textContent = "Add Bonus Items to Slab #" + (slabIdx + 1);
+    document.getElementById("picker-search").value = "";
+    updateCount();
+    document.getElementById("picker-modal").style.display = "flex";
+    fetchOptions("");
+  };
+
+  window.closePicker = function () { document.getElementById("picker-modal").style.display = "none"; };
+
+  window.toggleSelectAll = function (flag) {
+    document.querySelectorAll("#picker-tbody input[type=checkbox]:not(:disabled)").forEach(function (cb) {
+      cb.checked = flag;
+      var row = loadedRows[parseInt(cb.dataset.idx, 10)];
+      if (flag) checkedMap[cb.dataset.k] = row;
+      else delete checkedMap[cb.dataset.k];
+    });
+    updateCount();
+  };
+
+  window.confirmPicker = function () {
+    var ex = existingKeys();
+    var targetArr = activePicker === "bonus" ? state.slabs[activeSlabIdx].bonus_items : state[pickerCfg[activePicker].target];
+    Object.keys(checkedMap).forEach(function (k) {
+      if (!ex[k]) { targetArr.push(checkedMap[k]); ex[k] = true; }
+    });
+    closePicker();
+    renderAll();
+  };
+
+  var searchInp = document.getElementById("picker-search");
+  var searchTimer = null;
+  if (searchInp) {
+    searchInp.addEventListener("input", function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () { fetchOptions(searchInp.value); }, 200);
+    });
+  }
+
+  var form = document.getElementById("promo-combined-form");
+  if (form && !READONLY) {
+    form.addEventListener("submit", function (ev) {
+      var fd = document.getElementById("f-from_date").value;
+      var td = document.getElementById("f-to_date").value;
+      if (fd && td && td < fd) {
+        ev.preventDefault();
+        alert("To Date cannot be earlier than From Date.");
+        return;
+      }
+      document.getElementById("inp-depots-json").value = JSON.stringify(state.depots);
+      document.getElementById("inp-categories-json").value = JSON.stringify(state.categories);
+      document.getElementById("inp-clients-json").value = JSON.stringify(state.clients);
+      document.getElementById("inp-brands-json").value = JSON.stringify(state.brands);
+      document.getElementById("inp-items-json").value = JSON.stringify(state.items);
+      document.getElementById("inp-slabs-json").value = JSON.stringify(state.slabs);
+    });
+  }
+
+  renderAll();
+})();
+</script>
+{% endblock %}

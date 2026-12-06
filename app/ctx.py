@@ -19,6 +19,7 @@ def sec_user_permissions(user):
 
 CUSTOM_MENU = [
     ("d", "Dashboard", "/", "dashboard", "fa-gauge-high", "Top"),
+    ("promo-combined", "Trade Promotion", "/promo-combined", "promo_combined", "fa-tags", "Campaign Info"),
     ("users", "Users", "/users", "acl", "fa-users", "Administration"),
     ("roles", "Roles", "/roles", "acl", "fa-user-shield", "Administration"),
     ("permissions", "Permissions", "/permissions", "acl", "fa-key", "Administration"),
@@ -116,7 +117,8 @@ def build_menu(user):
     for _key, title, url, perm, icon, group in CUSTOM_MENU:
         if _key == "d":
             continue
-        if user and (has_perm(user, f"{perm}.view") or int(user.get("is_super") or 0)):
+        perm_code = perm if "." in perm else f"{perm}.view"
+        if user and (has_perm(user, perm_code) or int(user.get("is_super") or 0)):
             groups[group]["entries"].append({"title": title, "url": url, "icon": icon, "key": _key})
     out = [g for g in sorted(groups.values(), key=lambda g: g["order"]) if g["entries"]]
     return out

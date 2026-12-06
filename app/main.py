@@ -57,10 +57,11 @@ async def http_exc_handler(request: Request, exc: HTTPException):
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # routers
-from .routers import acl_admin, core, crud  # noqa: E402
+from .routers import acl_admin, core, crud, promo_combined  # noqa: E402
 
 app.include_router(core.router)
 app.include_router(acl_admin.router)   # before crud: /users,/roles,... must not fall into /{slug}
+app.include_router(promo_combined.router)  # before crud: /promo-combined* must not fall into /{slug}
 app.include_router(crud.router)
 
 
